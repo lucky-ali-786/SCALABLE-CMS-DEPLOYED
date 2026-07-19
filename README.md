@@ -30,7 +30,7 @@ An enterprise-grade, asynchronous Content Management System (CMS) engineered to 
 ### 🔌 Data Engineering & Observability
 * **Database Optimization:** Complex **MongoDB Aggregation Pipelines** push heavy data processing, analysis, and reporting directly to the database layer for maximum efficiency.
 * **AI Integration:** Seamless integration with the **Gemini API** to provide dynamic, automated content generation and writing assistance directly within the editor.
-* **System Monitoring:** Comprehensive application and database tracking utilizing **Upstash / Uptime Monitoring** to track queue health, latency, hits/misses, and guarantee 24/7 continuous service availability without cold starts.
+* **System Monitoring:** Comprehensive application and database tracking utilizing **Redis Cloud / Uptime Monitoring** to track queue health, latency, hits/misses, and guarantee 24/7 continuous service availability without cold starts.
 
 ---
 
@@ -41,7 +41,7 @@ An enterprise-grade, asynchronous Content Management System (CMS) engineered to 
 * **Caching & Message Broker:** Redis
 * **Task Queues:** BullMQ
 * **API Documentation:** Swagger UI
-* **Queue & System Monitoring:** Bull Board, Upstash, UptimeRobot
+* **Queue & System Monitoring:** Bull Board, Redis Cloud, UptimeRobot
 
 ---
 
