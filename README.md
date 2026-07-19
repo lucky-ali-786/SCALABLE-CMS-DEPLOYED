@@ -36,7 +36,7 @@ An enterprise-grade, asynchronous Content Management System (CMS) engineered to 
 
 ## 🛠️ Technology Stack
 * **Backend:** Node.js, Express.js
-* **Frontend:** React.js
+* **Frontend:** React.js, Tailwind CSS, Vite, shadcn/ui
 * **Database:** MongoDB, Mongoose
 * **Caching & Message Broker:** Redis
 * **Task Queues:** BullMQ
@@ -45,13 +45,59 @@ An enterprise-grade, asynchronous Content Management System (CMS) engineered to 
 
 ---
 
-# 🚀 Full-Stack CMS Application (Docker Hub Edition)
+## 💻 Local Development (Standard Setup)
 
-This application is fully containerized. Both the backend API and the Vite + React frontend are available as pre-built Docker images. You can pull and run the entire stack locally with a single command, without needing a local Node.js environment.
+Follow these steps to run the application locally on your machine without Docker.
 
-## ⚙️ 1. Setup Environment Variables
+### 1. Prerequisites
+Ensure you have the following installed on your local machine:
+* [Node.js](https://nodejs.org/) (v18 or higher)
+* [MongoDB](https://www.mongodb.com/) (Local instance or Atlas URI)
+* [Redis](https://redis.io/) (Local instance or Redis Cloud URI)
 
-The backend container requires specific environment variables to connect to your database and external services. Create a `.env` file in your root folder with the following keys:
+### 2. Backend Setup
+Navigate to the backend directory and install dependencies:
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file in the `backend` directory with your required environment variables (refer to the Docker section below for the required keys).
+
+Start the main API server:
+```bash
+npm run dev
+```
+
+In a new terminal window, start the BullMQ background worker to process background jobs (like emails and content processing):
+```bash
+cd backend
+node src/bullmq/worker.js
+```
+
+### 3. Frontend Setup
+Navigate to the frontend directory and install dependencies:
+```bash
+cd frontend
+npm install
+```
+
+Create a `.env` file in the `frontend` directory and define your backend API URL (e.g., `VITE_API_URL=http://localhost:8000`).
+
+Start the Vite development server:
+```bash
+npm run dev
+```
+
+---
+
+## 🐳 Full-Stack Deployment (Docker Hub Edition)
+
+This application is fully containerized. Both the backend API and the Vite + React frontend are available as pre-built Docker images. You can pull and run the entire stack locally with a single command.
+
+### 1. Setup Environment Variables
+
+Create a `.env` file in your root folder with the following keys:
 
 ```env
 PORT=8000
@@ -70,10 +116,8 @@ ADMIN_EMAIL=admin@example.com
 RESEND_API_KEY=your_resend_api_key
 ```
 
-## 🐳 2. Run the Full Stack with Docker Compose
-The easiest way to run both the frontend and backend simultaneously is using Docker Compose. It ensures both containers start together and share the required configurations.
-
-Create a `docker-compose.yml` file in the same folder as your `.env` file and paste the following:
+### 2. Run the Full Stack with Docker Compose
+The easiest way to run both the frontend and backend simultaneously is using Docker Compose. Create a `docker-compose.yml` file in the same folder as your `.env` file:
 
 ```yaml
 version: '3.8'
@@ -98,14 +142,12 @@ services:
     restart: always
 ```
 
-## ▶️ 3. Start the Application
-Once your `.env` and `docker-compose.yml` files are ready, open your terminal in that folder and run:
+### 3. Start the Application
+Open your terminal in that folder and run:
 
 ```bash
 docker-compose up -d
 ```
-
-Docker will automatically pull the latest images from Docker Hub and start both services in the background.
 
 **Access the Application:**
 * **Frontend:** Open `http://localhost:5173` in your browser.
