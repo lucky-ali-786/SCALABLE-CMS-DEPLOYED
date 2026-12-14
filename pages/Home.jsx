@@ -15,7 +15,14 @@ const Home = () => {
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const shouldShowFeed = Boolean(loggedIn || forceFeed);
+
   useEffect(() => {
+    if (!shouldShowFeed) {
+      setLoading(false);
+      return undefined;
+    }
+
     let active = true;
     setLoading(true);
     getAllPosts()
@@ -37,7 +44,7 @@ const Home = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [shouldShowFeed]);
 
   if (loggedIn || forceFeed) {
     return (

@@ -218,3 +218,37 @@ export function summarizeDraftLocally(htmlContent = '', title = '') {
   const sentences = plain.split(/(?<=[.!?])\s+/).filter(Boolean);
   return sentences.slice(0, 2).join(' ').slice(0, 240);
 }
+
+export function isValidEmail(value = '') {
+  if (typeof value !== 'string') return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+export async function copyTextSafely(text = '') {
+  if (!text) return false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below when Clipboard API is blocked by permissions or insecure context
+  }
+  try {
+    if (typeof document !== 'undefined') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return copied;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}

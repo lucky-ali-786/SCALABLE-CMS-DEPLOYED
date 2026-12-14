@@ -10,9 +10,9 @@ function TestimonialCard({ item }) {
     <motion.article
       whileHover={prefersReduced ? undefined : { y: -4 }}
       transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-      className="w-[340px] sm:w-[380px] shrink-0 bg-[#121216] border border-[#222228] hover:border-[#32323C] rounded-2xl p-6 flex flex-col justify-between transition-colors"
+      className="w-[280px] sm:w-[370px] shrink-0 bg-[#121216] border border-[#222228] hover:border-[#32323C] rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-colors"
     >
-      <p className="font-serif-display text-[17px] text-[#D4D4D8] leading-relaxed mb-6">
+      <p className="font-serif-display text-[15.5px] sm:text-[17px] text-[#D4D4D8] leading-relaxed mb-5 sm:mb-6">
         &ldquo;{item.quote}&rdquo;
       </p>
 
@@ -47,12 +47,12 @@ export default function TestimonialsMarqueeGrid() {
   return (
     <section
       aria-label="Writer and reader testimonials"
-      className="py-20 border-t border-[#222228] overflow-hidden"
+      className="py-14 sm:py-20 border-t border-[#222228] overflow-hidden"
     >
-      <div className="max-w-[1140px] mx-auto px-5 sm:px-8 mb-12">
+      <div className="w-full px-4 sm:px-10 lg:px-14 mb-8 sm:mb-12">
         <div className="max-w-xl">
-          <p className="font-mono text-xs text-[#71717A] mb-3">Voices from the archive</p>
-          <h2 className="font-serif-display text-3xl sm:text-4xl text-[#F4F4F5] text-balance">
+          <p className="font-mono text-xs text-[#71717A] mb-2.5 sm:mb-3">Voices from the archive</p>
+          <h2 className="font-serif-display text-2xl sm:text-4xl text-[#F4F4F5] text-balance">
             Trusted by independent writers &amp; builders.
           </h2>
         </div>
@@ -63,12 +63,12 @@ export default function TestimonialsMarqueeGrid() {
         {/* Soft left & right edge fade masks */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-28 z-10"
+          className="pointer-events-none absolute inset-y-0 left-0 w-7 sm:w-28 z-10"
           style={{ background: edgeGradientLeft }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-28 z-10"
+          className="pointer-events-none absolute inset-y-0 right-0 w-7 sm:w-28 z-10"
           style={{ background: edgeGradientRight }}
         />
 

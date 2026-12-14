@@ -15,6 +15,7 @@ import Posts from '../pages/Posts.jsx';
 import Trendingposts from '../pages/Trendingposts.jsx';
 import Dashboard from '../pages/Dashboard.jsx';
 import About from '../pages/About.jsx';
+import NotFound from '../pages/NotFound.jsx';
 import AuthLayout from './components/AuthLayout.jsx';
 import GoogleLogin from './components/Google.jsx';
 import VerifyOtp from './components/VerifyOtp.jsx';
@@ -90,6 +91,7 @@ const router = createBrowserRouter([
           </AuthLayout>
         ),
       },
+      { path: '*', element: <NotFound /> },
     ],
   },
 ]);

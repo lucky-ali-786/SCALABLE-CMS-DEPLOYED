@@ -241,22 +241,23 @@ const POSTS = ({ posts }) => {
       <form onSubmit={handleSubmit(submit)}>
         {/* Sticky Composer Studio Bar */}
         <header className="sticky top-0 z-30 bg-[#0A0A0C]/92 backdrop-blur-md border-b border-[#222228]">
-          <div className="max-w-[960px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="w-full px-3.5 sm:px-10 lg:px-14 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <Link
                 to="/all-posts"
+                aria-label="Back to stories"
                 className="inline-flex items-center gap-1.5 text-sm text-[#A1A1AA] hover:text-[#F4F4F5] whitespace-nowrap transition-colors"
               >
-                <ArrowLeft size={16} />
+                <ArrowLeft size={17} />
                 <span className="hidden sm:inline">Back</span>
               </Link>
-              <span className="text-[#222228]" aria-hidden="true">/</span>
-              <span className="font-mono text-xs text-[#71717A] tabular-nums truncate">
+              <span className="hidden md:inline text-[#222228]" aria-hidden="true">/</span>
+              <span className="hidden md:inline font-mono text-xs text-[#71717A] tabular-nums truncate">
                 {watchedStatus === 'inactive' ? 'Draft' : saveState} · {readMins} min read
               </span>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 ml-auto">
               <PixelPromptButton
                 variant="accent"
                 size="sm"
@@ -272,7 +273,8 @@ const POSTS = ({ posts }) => {
                 type="button"
                 onClick={() => setPreviewMode((prev) => !prev)}
                 aria-pressed={previewMode}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
+                aria-label={previewMode ? 'Back to editor' : 'Preview story'}
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
                   previewMode
                     ? 'bg-[#F4F4F5] text-[#0A0A0C] border-[#F4F4F5]'
                     : 'bg-[#121216] border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5]'
@@ -286,22 +288,22 @@ const POSTS = ({ posts }) => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center px-4 h-9 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-xs font-medium text-[#FFFFFF] whitespace-nowrap transition-colors disabled:opacity-55 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center px-3 sm:px-4 h-9 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-xs font-medium text-[#FFFFFF] whitespace-nowrap transition-colors disabled:opacity-55 disabled:cursor-not-allowed"
               >
                 {isSubmitting
                   ? 'Publishing…'
                   : posts
-                  ? 'Update Story'
+                  ? 'Update'
                   : watchedStatus === 'inactive'
                   ? 'Save Draft'
-                  : 'Publish Story'}
+                  : 'Publish'}
               </button>
             </div>
           </div>
         </header>
 
-        {/* Centered 760px Distraction-Free Writing Canvas */}
-        <div className="max-w-[760px] mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-6">
+        {/* Wide Distraction-Free Writing Canvas */}
+        <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-10 pt-6 sm:pt-8 pb-20 sm:pb-24 space-y-5 sm:space-y-6">
           {/* Writing Assist Panel — strictly wired to /posts/api/v1/generate-blog */}
           {showAssist && (
             <section
@@ -350,7 +352,7 @@ const POSTS = ({ posts }) => {
               {/* Direct Generated Draft Preview with Apply Option */}
               {generatedDraftHtml && (
                 <div className="space-y-3 pt-3 border-t border-[#222228]">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <span className="font-mono text-[11px] text-[#A1A1AA]">
                       Generated Draft Preview
                     </span>
@@ -480,7 +482,7 @@ const POSTS = ({ posts }) => {
           {previewMode ? (
             <div className="pt-4">
               {imagePreview && (
-                <div className="w-full aspect-[21/9] rounded-xl overflow-hidden border border-[#222228] mb-8">
+                <div className="w-full aspect-[16/9] sm:aspect-[21/9] rounded-xl overflow-hidden border border-[#222228] mb-6 sm:mb-8">
                   <img
                     src={imagePreview}
                     alt={watchedTitle || 'Cover preview'}
@@ -491,7 +493,7 @@ const POSTS = ({ posts }) => {
               <div className="font-mono text-xs text-[#71717A] mb-3 tabular-nums">
                 Preview · {readMins} min read
               </div>
-              <h1 className="font-serif-display text-4xl text-[#F4F4F5] mb-8">
+              <h1 className="font-serif-display text-2xl sm:text-4xl text-[#F4F4F5] mb-6 sm:mb-8 break-words">
                 {watchedTitle || 'Untitled Story'}
               </h1>
               <SafeHTML
@@ -501,7 +503,7 @@ const POSTS = ({ posts }) => {
             </div>
           ) : (
             <>
-              {/* 21:9 Drag-and-Drop Cover Image Uploader */}
+              {/* Responsive Drag-and-Drop Cover Image Uploader */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -509,7 +511,7 @@ const POSTS = ({ posts }) => {
                 }}
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}
-                className={`relative w-full aspect-[21/9] rounded-2xl border overflow-hidden transition-colors ${
+                className={`relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl border overflow-hidden transition-colors ${
                   dragActive
                     ? 'border-[#E85D3F] bg-[#E85D3F]/8'
                     : 'border-[#222228] bg-[#121216] hover:border-[#32323C]'
@@ -534,10 +536,10 @@ const POSTS = ({ posts }) => {
                       alt="Story cover preview"
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent sm:bg-black/45 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-end sm:items-center justify-end sm:justify-center p-3 sm:p-0 gap-2 sm:gap-3">
                       <label
                         htmlFor="cover-image-input"
-                        className="px-3.5 py-2 rounded-lg bg-[#0A0A0C]/90 border border-[#32323C] text-xs font-medium text-[#F4F4F5] cursor-pointer hover:border-[#E85D3F]"
+                        className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-[#0A0A0C]/90 border border-[#32323C] text-xs font-medium text-[#F4F4F5] cursor-pointer hover:border-[#E85D3F]"
                       >
                         Replace Cover
                       </label>
@@ -547,7 +549,7 @@ const POSTS = ({ posts }) => {
                           setImagePreview(null);
                           setValue('image', null);
                         }}
-                        className="px-3.5 py-2 rounded-lg bg-[#0A0A0C]/90 border border-[#32323C] text-xs font-medium text-[#EF4444]"
+                        className="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-[#0A0A0C]/90 border border-[#32323C] text-xs font-medium text-[#EF4444]"
                       >
                         Remove
                       </button>
@@ -556,13 +558,13 @@ const POSTS = ({ posts }) => {
                 ) : (
                   <label
                     htmlFor="cover-image-input"
-                    className="w-full h-full flex flex-col items-center justify-center gap-2 cursor-pointer px-4 text-center"
+                    className="w-full h-full flex flex-col items-center justify-center gap-1.5 sm:gap-2 cursor-pointer px-4 text-center"
                   >
-                    <ImageIcon size={24} className="text-[#71717A]" />
-                    <span className="text-sm font-medium text-[#A1A1AA]">
-                      Drop cover photography here or click to browse
+                    <ImageIcon size={22} className="text-[#71717A]" />
+                    <span className="text-xs sm:text-sm font-medium text-[#A1A1AA]">
+                      Tap or drop cover photography here
                     </span>
-                    <span className="font-mono text-[11px] text-[#71717A]">
+                    <span className="font-mono text-[10px] sm:text-[11px] text-[#71717A]">
                       21:9 editorial banner · PNG, JPG, WEBP up to 10MB
                     </span>
                   </label>
@@ -576,7 +578,7 @@ const POSTS = ({ posts }) => {
                   placeholder="Story title…"
                   aria-label="Story title"
                   {...register('title', { required: 'Title is required' })}
-                  className="w-full bg-transparent border-0 font-serif-display text-3xl sm:text-[42px] font-medium text-[#F4F4F5] placeholder-[#71717A] focus:outline-none leading-[1.15]"
+                  className="w-full bg-transparent border-0 font-serif-display text-2xl sm:text-[42px] font-medium text-[#F4F4F5] placeholder-[#71717A] focus:outline-none leading-[1.15]"
                 />
                 {errors.title && (
                   <p className="mt-1.5 text-xs text-[#EF4444]" role="alert">

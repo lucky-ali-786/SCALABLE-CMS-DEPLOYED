@@ -178,7 +178,7 @@ export default function CompareSlider({
       {/* Top-left label (locked dark) */}
       <div
         data-theme-lock="dark"
-        className="pointer-events-none absolute top-3.5 left-3.5 z-20 px-2.5 py-1 rounded-md bg-[#0A0A0C]/88 border border-[#222228] text-[11px] font-mono text-[#F4F4F5] tracking-tight"
+        className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-20 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-[#0A0A0C]/95 border border-[#222228] text-[10px] sm:text-[11px] font-mono text-[#F4F4F5] tracking-tight whitespace-nowrap shadow-sm"
       >
         {leftLabel}
       </div>
@@ -186,7 +186,7 @@ export default function CompareSlider({
       {/* Top-right label (locked light) */}
       <div
         data-theme-lock="light"
-        className="pointer-events-none absolute top-3.5 right-3.5 z-20 px-2.5 py-1 rounded-md bg-[#FAF9F6]/92 border border-[#E4E2DC] text-[11px] font-mono text-[#18181B] tracking-tight"
+        className="pointer-events-none absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-[#FAF9F6]/95 border border-[#E4E2DC] text-[10px] sm:text-[11px] font-mono text-[#18181B] tracking-tight whitespace-nowrap shadow-sm"
       >
         {rightLabel}
       </div>

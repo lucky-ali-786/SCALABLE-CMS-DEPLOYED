@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, BookOpenText } from '@phosphor-icons/react';
@@ -14,13 +14,13 @@ function ArticleSurfaceMock({ mode }) {
   return (
     <div
       data-theme-lock={isPaper ? 'light' : 'dark'}
-      className={`w-full h-full p-6 sm:p-10 flex flex-col justify-center ${
+      className={`w-full h-full px-4 pt-12 pb-5 sm:p-10 sm:pt-12 flex flex-col justify-center ${
         isPaper ? 'bg-[#FAF9F6] text-[#18181B]' : 'bg-[#0A0A0C] text-[#F4F4F5]'
       }`}
     >
-      <div className="max-w-xl mx-auto w-full pt-6">
+      <div className="max-w-xl mx-auto w-full">
         <div
-          className={`flex items-center gap-2 font-mono text-[11px] mb-3 ${
+          className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] sm:text-[11px] mb-2.5 sm:mb-3 ${
             isPaper ? 'text-[#52525B]' : 'text-[#71717A]'
           }`}
         >
@@ -32,7 +32,7 @@ function ArticleSurfaceMock({ mode }) {
         </div>
 
         <h3
-          className={`font-serif-display text-2xl sm:text-3xl mb-4 leading-tight ${
+          className={`font-serif-display text-[21px] sm:text-3xl mb-3 sm:mb-4 leading-tight ${
             isPaper ? 'text-[#18181B]' : 'text-[#F4F4F5]'
           }`}
         >
@@ -40,7 +40,7 @@ function ArticleSurfaceMock({ mode }) {
         </h3>
 
         <p
-          className={`text-sm sm:text-[15px] leading-relaxed mb-4 ${
+          className={`text-[13px] sm:text-[15px] leading-relaxed mb-3.5 sm:mb-4 ${
             isPaper ? 'text-[#27272A]' : 'text-[#A1A1AA]'
           }`}
         >
@@ -48,7 +48,7 @@ function ArticleSurfaceMock({ mode }) {
         </p>
 
         <blockquote
-          className={`pl-4 border-l-2 border-[#E85D3F] font-serif-display italic text-base sm:text-lg leading-snug ${
+          className={`pl-3.5 sm:pl-4 border-l-2 border-[#E85D3F] font-serif-display italic text-[15px] sm:text-lg leading-snug ${
             isPaper ? 'text-[#18181B]' : 'text-[#F4F4F5]'
           }`}
         >
@@ -64,7 +64,15 @@ const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 export default function LandingShowcase({ onOpenPalette }) {
   const { theme, setTheme } = useTheme();
   const prefersReduced = useReducedMotion();
-  const [sliderPos, setSliderPos] = useState(theme === 'light' ? 28 : 72);
+  const [sliderPos, setSliderPos] = useState(theme === 'light' ? 42 : 58);
+
+  useEffect(() => {
+    setSliderPos((prev) => {
+      if (theme === 'light' && prev >= 50) return 42;
+      if (theme === 'dark' && prev < 50) return 58;
+      return prev;
+    });
+  }, [theme]);
 
   const reveal = (delay = 0) =>
     prefersReduced
@@ -78,37 +86,39 @@ export default function LandingShowcase({ onOpenPalette }) {
   return (
     <div className="bg-[#0A0A0C] text-[#F4F4F5]">
       {/* Focused Editorial Hero */}
-      <section className="max-w-[920px] mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-20">
-        <div className="text-center max-w-[740px] mx-auto">
+      <section className="w-full px-4 sm:px-10 lg:px-14 pt-10 sm:pt-20 pb-14 sm:pb-20">
+        <div className="text-center max-w-[820px] mx-auto">
           <motion.div
             {...reveal(0)}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#121216] border border-[#222228] font-mono text-[11px] tracking-[0.06em] text-[#A1A1AA] mb-7"
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#121216] border border-[#222228] font-mono text-[10px] sm:text-[11px] tracking-[0.06em] text-[#A1A1AA] mb-5 sm:mb-7"
           >
             INDEPENDENT PUBLISHING &amp; DISCUSSION
           </motion.div>
 
           <motion.h1
             {...reveal(0.06)}
-            className="font-serif-display text-[40px] sm:text-[56px] font-medium text-[#F4F4F5] leading-[1.08] tracking-[-0.025em] text-balance mb-6"
+            className="font-serif-display text-[32px] sm:text-[56px] font-medium text-[#F4F4F5] leading-[1.1] sm:leading-[1.08] tracking-[-0.025em] text-balance mb-4 sm:mb-6"
           >
-            Publish ideas worth reading. Discuss them in real time.
+            Publish ideas worth reading. Discuss them together.
           </motion.h1>
 
           <motion.p
             {...reveal(0.12)}
-            className="text-base sm:text-lg text-[#A1A1AA] max-w-[580px] mx-auto leading-relaxed mb-9"
+            className="text-[15px] sm:text-lg text-[#A1A1AA] max-w-[580px] mx-auto leading-relaxed mb-7 sm:mb-9"
           >
             A calm editorial workspace for independent essays, technical notebooks, and thoughtful reader conversations—free from algorithmic noise.
           </motion.p>
 
           <motion.div
             {...reveal(0.18)}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3.5"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-3.5 max-w-xs sm:max-w-none mx-auto"
           >
-            <DotMatrixButton to="/signup">Start Writing</DotMatrixButton>
+            <DotMatrixButton to="/signup" className="w-full sm:w-auto justify-center">
+              Start Writing
+            </DotMatrixButton>
             <Link
               to="/all-posts"
-              className="group h-[46px] px-5 rounded-xl border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-sm font-medium text-[#F4F4F5] inline-flex items-center gap-2 whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5"
+              className="group h-[46px] px-5 rounded-xl border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-sm font-medium text-[#F4F4F5] inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5"
             >
               <BookOpenText size={16} />
               <span>Browse Stories</span>
@@ -118,15 +128,15 @@ export default function LandingShowcase({ onOpenPalette }) {
         </div>
 
         {/* Live Interactive CompareSlider that shifts the whole application theme */}
-        <motion.div {...reveal(0.24)} className="mt-14 sm:mt-16">
-          <div className="mb-4">
-            <h2 className="font-serif-display text-xl sm:text-2xl text-[#F4F4F5]">
+        <motion.div {...reveal(0.24)} className="mt-12 sm:mt-16">
+          <div className="mb-3.5 sm:mb-4">
+            <h2 className="font-serif-display text-lg sm:text-2xl text-[#F4F4F5]">
               Write in Markdown. Read like a print magazine.
             </h2>
           </div>
 
           <CompareSlider
-            className="h-[340px] sm:h-[360px]"
+            className="h-[395px] sm:h-[360px]"
             ariaLabel="Drag across to compare and shift application theme between dark and light"
             value={sliderPos}
             onPositionChange={setSliderPos}

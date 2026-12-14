@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   SlidersHorizontal,
   MagnifyingGlass,
@@ -28,11 +29,24 @@ export default function FeedView({
   emptyDescription = 'Published stories from your database will appear here. Adjust filters or write the first essay.',
 }) {
   const { theme, setTheme } = useTheme();
+  const prefersReduced = useReducedMotion();
   const [activeTab, setActiveTab] = useState('popular'); // 'popular' | 'latest'
   const [pacing, setPacing] = useState('all');
   const [showControls, setShowControls] = useState(false);
-  const [sliderPos, setSliderPos] = useState(theme === 'light' ? 25 : 75);
+  const [sliderPos, setSliderPos] = useState(theme === 'light' ? 44 : 56);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    setSliderPos((prev) => {
+      if (theme === 'light' && prev >= 50) return 44;
+      if (theme === 'dark' && prev < 50) return 56;
+      return prev;
+    });
+  }, [theme]);
 
   const visibleStories = useMemo(() => {
     let list = filterStoriesByQuery(stories, searchQuery, 'All');
@@ -56,15 +70,17 @@ export default function FeedView({
   return (
     <div>
       {/* Sticky Translucent Tab Bar */}
-      <div className="sticky top-0 z-30 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#222228] px-5 sm:px-7">
+      <div className="sticky top-14 md:top-0 z-30 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#222228] px-4 sm:px-7">
         {headingTitle && (
-          <div className="pt-5 pb-1 flex items-center justify-between gap-3">
-            <h1 className="font-serif-display text-2xl text-[#F4F4F5]">{headingTitle}</h1>
+          <div className="pt-4 sm:pt-5 pb-1 flex items-center justify-between gap-3">
+            <h1 className="font-serif-display text-xl sm:text-2xl text-[#F4F4F5] truncate">
+              {headingTitle}
+            </h1>
             <button
               type="button"
               onClick={onOpenPalette}
               aria-label="Open quick search"
-              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121216] border border-[#222228] text-xs text-[#A1A1AA]"
+              className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121216] border border-[#222228] text-xs text-[#A1A1AA]"
             >
               <MagnifyingGlass size={14} />
               <span className="font-mono text-[11px]">⌘K</span>
@@ -72,8 +88,8 @@ export default function FeedView({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-4">
-          <div role="tablist" aria-label="Feed sort" className="flex items-center gap-6">
+        <div className="flex items-center justify-between gap-3">
+          <div role="tablist" aria-label="Feed sort" className="flex items-center gap-5 sm:gap-6">
             {tabs.map((tab) => {
               const isSelected = activeTab === tab.id;
               return (
@@ -117,7 +133,7 @@ export default function FeedView({
       </div>
 
       {/* Inline Search + Optional CompareSlider Theme & Pace Drawer */}
-      <div className="px-5 sm:px-7 py-3.5 border-b border-[#222228] space-y-3.5">
+      <div className="px-4 sm:px-7 py-3.5 border-b border-[#222228] space-y-3.5">
         {/* Inline search bar */}
         <div className="relative">
           <MagnifyingGlass
@@ -145,84 +161,97 @@ export default function FeedView({
         </div>
 
         {/* Collapsible Theme Compare Slider + Read-Time Filter */}
-        {showControls && (
-          <div className="p-4 rounded-xl bg-[#121216] border border-[#222228] space-y-4">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-mono text-[11px] text-[#71717A]">
-                  Reading length
-                </span>
-                {pacing !== 'all' && (
-                  <button
-                    type="button"
-                    onClick={() => setPacing('all')}
-                    className="font-mono text-[11px] text-[#E85D3F] hover:underline"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {READING_PACING_STOPS.map((stop) => {
-                  const selected = pacing === stop.id;
-                  return (
-                    <button
-                      key={stop.id}
-                      type="button"
-                      onClick={() => setPacing(stop.id)}
-                      className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border transition-colors ${
-                        selected
-                          ? 'bg-[#E85D3F]/15 border-[#E85D3F]/50 text-[#F4F4F5]'
-                          : 'bg-[#0A0A0C] border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5]'
-                      }`}
-                    >
-                      {stop.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+        <AnimatePresence initial={false}>
+          {showControls && (
+            <motion.div
+              key="display-pace-drawer"
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="p-4 rounded-xl bg-[#121216] border border-[#222228] space-y-4">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-[11px] text-[#71717A]">
+                      Reading length
+                    </span>
+                    {pacing !== 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => setPacing('all')}
+                        className="font-mono text-[11px] text-[#E85D3F] hover:underline"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {READING_PACING_STOPS.map((stop) => {
+                      const selected = pacing === stop.id;
+                      return (
+                        <button
+                          key={stop.id}
+                          type="button"
+                          onClick={() => setPacing(stop.id)}
+                          className={`px-2.5 py-1 rounded-lg font-mono text-[11px] border transition-colors ${
+                            selected
+                              ? 'bg-[#E85D3F]/15 border-[#E85D3F]/50 text-[#F4F4F5]'
+                              : 'bg-[#0A0A0C] border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5]'
+                          }`}
+                        >
+                          {stop.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-            <div className="pt-3 border-t border-[#222228]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-mono text-[11px] text-[#71717A]">
-                  Drag slider to shift app theme ({theme === 'light' ? 'Light' : 'Dark'})
-                </span>
+                <div className="pt-3 border-t border-[#222228]">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-[11px] text-[#71717A]">
+                      Drag slider to shift app theme ({theme === 'light' ? 'Light' : 'Dark'})
+                    </span>
+                  </div>
+                  <CompareSlider
+                    className="h-[114px] sm:h-[104px]"
+                    ariaLabel="Drag to shift application theme between dark and light"
+                    value={sliderPos}
+                    onPositionChange={setSliderPos}
+                    onThemeShift={setTheme}
+                    leftLabel="Obsidian Dark"
+                    rightLabel="Warm Paper"
+                    leftContent={
+                      <div
+                        data-theme-lock="dark"
+                        className="w-full h-full bg-[#0A0A0C] text-[#F4F4F5] px-3.5 sm:px-5 pt-10 sm:pt-9 pb-3 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono"
+                      >
+                        <Moon size={14} className="text-[#E85D3F] shrink-0" />
+                        <span className="sm:hidden">Dark mode</span>
+                        <span className="hidden sm:inline truncate">Obsidian surface</span>
+                      </div>
+                    }
+                    rightContent={
+                      <div
+                        data-theme-lock="light"
+                        className="w-full h-full bg-[#FAF9F6] text-[#18181B] px-3.5 sm:px-5 pt-10 sm:pt-9 pb-3 flex items-center justify-end gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono"
+                      >
+                        <span className="sm:hidden">Light mode</span>
+                        <span className="hidden sm:inline truncate">Paper daylight</span>
+                        <Sun size={14} className="text-[#E85D3F] shrink-0" />
+                      </div>
+                    }
+                  />
+                </div>
               </div>
-              <CompareSlider
-                className="h-[104px]"
-                ariaLabel="Drag to shift application theme between dark and light"
-                value={sliderPos}
-                onPositionChange={setSliderPos}
-                onThemeShift={setTheme}
-                leftLabel="Obsidian Dark"
-                rightLabel="Warm Paper Light"
-                leftContent={
-                  <div
-                    data-theme-lock="dark"
-                    className="w-full h-full bg-[#0A0A0C] text-[#F4F4F5] px-5 pt-9 pb-3 flex items-center gap-2 text-xs font-mono"
-                  >
-                    <Moon size={15} className="text-[#E85D3F]" />
-                    <span>Deep obsidian reading surface</span>
-                  </div>
-                }
-                rightContent={
-                  <div
-                    data-theme-lock="light"
-                    className="w-full h-full bg-[#FAF9F6] text-[#18181B] px-5 pt-9 pb-3 flex items-center justify-end gap-2 text-xs font-mono"
-                  >
-                    <span>Warm paper daylight surface</span>
-                    <Sun size={15} className="text-[#E85D3F]" />
-                  </div>
-                }
-              />
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Feed Rows */}
-      <div className="px-5 sm:px-7">
+      <div className="px-4 sm:px-7">
         {loading ? (
           <div>
             <FeedRowSkeleton />

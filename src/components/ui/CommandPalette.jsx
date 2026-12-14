@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -30,10 +30,13 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
     [stories, query]
   );
 
-  const handleSelectStory = (story) => {
-    onClose();
-    navigate(`/post/${story._id}`);
-  };
+  const handleSelectStory = useCallback(
+    (story) => {
+      onClose();
+      navigate(`/post/${story._id}`);
+    },
+    [navigate, onClose]
+  );
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -60,7 +63,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, matchedStories, selectedIndex]);
+  }, [isOpen, matchedStories, selectedIndex, handleSelectStory, onClose]);
 
   return (
     <AnimatePresence>
@@ -138,7 +141,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                               {story.title}
                             </p>
                             <div className="flex items-center gap-2 text-xs text-[#71717A] mt-0.5 font-mono tabular-nums">
-                              <span>{story.authorName || 'Staff Writer'}</span>
+                              <span>{story.authorName || 'Nexus Writer'}</span>
                               <span aria-hidden="true">·</span>
                               <span className="inline-flex items-center gap-1">
                                 <Clock size={12} />
@@ -158,7 +161,9 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                   </div>
                 ) : (
                   <p className="px-3 py-6 text-center text-sm text-[#71717A]">
-                    No stories match &ldquo;{query}&rdquo;.
+                    {query.trim()
+                      ? `No stories match "${query.trim()}".`
+                      : 'No stories published yet.'}
                   </p>
                 )}
               </div>
@@ -176,7 +181,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                   <PencilSimpleLine size={14} />
                   <span>Start a new story</span>
                 </button>
-                <span className="font-mono text-[11px]">↑↓ navigate · ↵ open · esc close</span>
+                <span className="hidden sm:inline font-mono text-[11px]">↑↓ navigate · ↵ open · esc close</span>
               </div>
             </div>
           </motion.div>

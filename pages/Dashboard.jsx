@@ -87,18 +87,18 @@ const Dashboard = () => {
   return (
     <WorkspaceShell stories={allPosts} onOpenPalette={outletContext.openPalette}>
       {/* Clean Banner-Free Editorial Profile Header */}
-      <header className="px-5 sm:px-7 pt-10 pb-8 border-b border-[#222228]">
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <div className="w-16 h-16 rounded-full bg-[#121216] border border-[#32323C] flex items-center justify-center font-serif-display text-2xl text-[#F4F4F5]">
+      <header className="px-4 sm:px-7 pt-7 sm:pt-10 pb-6 sm:pb-8 border-b border-[#222228]">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#121216] border border-[#32323C] flex items-center justify-center font-serif-display text-xl sm:text-2xl text-[#F4F4F5] shrink-0">
             {initials}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={loadDashboardData}
               disabled={loadingPosts}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors disabled:opacity-55"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors disabled:opacity-55"
             >
               <ArrowsClockwise size={14} className={loadingPosts ? 'animate-spin' : ''} />
               <span>{loadingPosts ? 'Syncing…' : 'Refresh'}</span>
@@ -106,7 +106,7 @@ const Dashboard = () => {
 
             <Link
               to="/add-post"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] transition-colors whitespace-nowrap"
             >
               <PencilSimpleLine size={15} />
               <span>New Story</span>
@@ -115,12 +115,12 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <h1 className="font-serif-display text-3xl sm:text-4xl text-[#F4F4F5] mb-2">
+        <h1 className="font-serif-display text-2xl sm:text-4xl text-[#F4F4F5] mb-2 break-words">
           {user.name || 'Independent Writer'}
         </h1>
 
         {/* Monospace stats */}
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#71717A] tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[#71717A] tabular-nums">
           <span className="text-[#F4F4F5]">
             {publishedStories.length} {publishedStories.length === 1 ? 'Story' : 'Stories'}
           </span>
@@ -131,15 +131,15 @@ const Dashboard = () => {
           {user.email && (
             <>
               <span aria-hidden="true">·</span>
-              <span>{user.email}</span>
+              <span className="break-all">{user.email}</span>
             </>
           )}
         </div>
       </header>
 
       {/* Underlined Editorial Tabs */}
-      <div className="px-5 sm:px-7 border-b border-[#222228]">
-        <div role="tablist" aria-label="Profile sections" className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+      <div className="px-4 sm:px-7 border-b border-[#222228]">
+        <div role="tablist" aria-label="Profile sections" className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -165,7 +165,7 @@ const Dashboard = () => {
       </div>
 
       {/* Tab Content */}
-      <div className="px-5 sm:px-7 pb-16">
+      <div className="px-4 sm:px-7 pb-16">
         {activeTab === 'published' && (
           loadingPosts ? (
             <div>
@@ -204,10 +204,13 @@ const Dashboard = () => {
           draftStories.length > 0 ? (
             <div>
               {draftStories.map((post) => (
-                <div key={post._id} className="py-6 border-b border-[#222228] flex items-center justify-between gap-4">
+                <div
+                  key={post._id}
+                  className="py-5 sm:py-6 border-b border-[#222228] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+                >
                   <div className="min-w-0">
                     <span className="font-mono text-[11px] text-[#F59E0B]">Draft</span>
-                    <h3 className="font-serif-display text-xl text-[#F4F4F5] truncate mt-0.5">
+                    <h3 className="font-serif-display text-lg sm:text-xl text-[#F4F4F5] truncate mt-0.5">
                       {post.title}
                     </h3>
                     <p className="font-mono text-xs text-[#71717A] mt-1 tabular-nums">
@@ -216,7 +219,7 @@ const Dashboard = () => {
                   </div>
                   <Link
                     to={`/edit-post/${post._id}`}
-                    className="px-3.5 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] whitespace-nowrap"
+                    className="self-start sm:self-auto px-3.5 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] whitespace-nowrap"
                   >
                     Continue Editing
                   </Link>
@@ -269,11 +272,11 @@ const Dashboard = () => {
             <div className="divide-y divide-[#222228]">
               {comments.map((comment, idx) => (
                 <div key={comment._id || idx} className="py-5">
-                  <div className="flex items-center justify-between text-xs font-mono text-[#71717A] mb-2 tabular-nums">
-                    <span>On {comment.postDetails?.[0]?.title || 'Story'}</span>
-                    <span>{formatEditorialDate(comment.createdAt)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#71717A] mb-2 tabular-nums">
+                    <span className="truncate">On {comment.postDetails?.[0]?.title || 'Story'}</span>
+                    <span className="shrink-0">{formatEditorialDate(comment.createdAt)}</span>
                   </div>
-                  <p className="text-sm text-[#D4D4D8] leading-relaxed">
+                  <p className="text-sm text-[#D4D4D8] leading-relaxed break-words">
                     {comment.content || comment.text || comment.comment || ''}
                   </p>
                 </div>

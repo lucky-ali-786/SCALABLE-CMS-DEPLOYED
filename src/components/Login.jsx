@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import { WarningCircle } from '@phosphor-icons/react';
 import { loginUser, getCurrentUser } from '../../appwrite/auth.js';
 import { login as loginAction } from '../store/authSlice.js';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { isValidEmail } from '../utils/editorialUtils.js';
 import Button from './Button.jsx';
 import Input from './Input.jsx';
 import Logo from './Logo.jsx';
@@ -33,6 +34,10 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
 
+  useEffect(() => {
+    setCaptchaToken(null);
+  }, [theme]);
+
   const loginHandler = async (data) => {
     setError('');
 
@@ -44,7 +49,7 @@ const Login = () => {
     setIsLoading(true);
     try {
       const result = await loginUser({
-        email: data.email,
+        email: data.email.trim(),
         password: data.password,
         captchaToken,
       });
@@ -74,9 +79,9 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] w-full flex items-center justify-center bg-[#0A0A0C] px-4 py-12">
+    <div className="min-h-[calc(100vh-4rem)] w-full flex items-center justify-center bg-[#0A0A0C] px-3 sm:px-4 py-8 sm:py-12">
       <div className="w-full max-w-[420px]">
-        <div className="bg-[#121216] border border-[#222228] rounded-2xl p-7 sm:p-8">
+        <div className="bg-[#121216] border border-[#222228] rounded-2xl p-5 sm:p-8">
           <div className="mb-6">
             <Link to="/" className="inline-block mb-5">
               <Logo size="md" />
@@ -85,7 +90,7 @@ const Login = () => {
               Welcome back
             </h1>
             <p className="text-sm text-[#A1A1AA]">
-              Sign in to publish stories, save essays, and join live discussions.
+              Sign in to publish stories, join discussions, and manage your drafts.
             </p>
           </div>
 
@@ -118,8 +123,7 @@ const Login = () => {
                 required: 'Email address is required',
                 validate: {
                   matchPattern: (value) =>
-                    /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
-                    'Enter a valid email address',
+                    isValidEmail(value) || 'Enter a valid email address',
                 },
               })}
               error={errors.email?.message}
@@ -139,17 +143,21 @@ const Login = () => {
               error={errors.password?.message}
             />
 
-            <div className="flex justify-center pt-1">
-              <Turnstile
-                ref={turnstileRef}
-                siteKey="0x4AAAAAAC6V-Oo7L_S5siey"
-                onSuccess={(token) => setCaptchaToken(token)}
-                onError={() => {
-                  setError('Verification check failed. Please retry.');
-                  setCaptchaToken(null);
-                }}
-                options={{ theme: theme === 'light' ? 'light' : 'dark' }}
-              />
+            <div className="flex justify-center pt-1 max-w-full overflow-hidden">
+              <div className="max-[380px]:scale-[0.9] max-[380px]:origin-center">
+                <Turnstile
+                  key={theme}
+                  ref={turnstileRef}
+                  siteKey="0x4AAAAAAC6V-Oo7L_S5siey"
+                  onSuccess={(token) => setCaptchaToken(token)}
+                  onExpire={() => setCaptchaToken(null)}
+                  onError={() => {
+                    setError('Verification check failed. Please retry.');
+                    setCaptchaToken(null);
+                  }}
+                  options={{ theme: theme === 'light' ? 'light' : 'dark' }}
+                />
+              </div>
             </div>
 
             <Button type="submit" disabled={isLoading} className="w-full h-11">

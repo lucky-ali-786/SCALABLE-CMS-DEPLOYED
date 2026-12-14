@@ -47,12 +47,39 @@ export default function WorkspaceShell({
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F5] pb-16 md:pb-0 transition-colors duration-200">
-      <div className="max-w-[1280px] mx-auto flex justify-center">
-        {/* Left Sticky Rail (232px xl, 196px lg, 72px slim icon rail md) */}
+    <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F5] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 transition-colors duration-200">
+      {/* Mobile Top Workspace Header */}
+      <header className="md:hidden sticky top-0 z-40 h-14 px-4 bg-[#0A0A0C]/92 backdrop-blur-md border-b border-[#222228] flex items-center justify-between gap-3">
+        <Link to="/" className="shrink-0">
+          <Logo size="sm" />
+        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          {onOpenPalette && (
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              aria-label="Search stories"
+              className="w-9 h-9 rounded-lg bg-[#121216] border border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5] flex items-center justify-center transition-colors"
+            >
+              <MagnifyingGlass size={17} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="w-9 h-9 rounded-lg bg-[#121216] border border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5] flex items-center justify-center transition-colors"
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+        </div>
+      </header>
+
+      <div className="w-full flex">
+        {/* Left Sticky Rail (flush left edge, 260px xl, 216px lg, 72px slim icon rail md) */}
         <aside
           aria-label="Workspace navigation"
-          className="hidden md:flex flex-col justify-between sticky top-0 h-screen md:w-[72px] lg:w-[196px] xl:w-[232px] shrink-0 px-3 xl:px-5 py-6 border-r border-[#222228]"
+          className="hidden md:flex flex-col justify-between sticky top-0 h-screen md:w-[72px] lg:w-[216px] xl:w-[260px] shrink-0 px-3 lg:px-4 xl:px-6 py-6 border-r border-[#222228]"
         >
           <div className="space-y-6">
             <Link to="/" className="block px-2">
@@ -155,22 +182,20 @@ export default function WorkspaceShell({
           </div>
         </aside>
 
-        {/* Center Main Column */}
+        {/* Center Main Column (expands fluidly to eliminate side gaps) */}
         <div
           className={`flex-1 min-w-0 ${
-            hideRightRail
-              ? 'max-w-[920px]'
-              : 'max-w-[680px] lg:border-r lg:border-[#222228]'
+            hideRightRail ? '' : 'lg:border-r lg:border-[#222228]'
           }`}
         >
           {children}
         </div>
 
-        {/* Right Quiet Discovery Rail (260px lg, 300px xl+) */}
+        {/* Right Quiet Discovery Rail (flush right edge, 280px lg, 340px xl+) */}
         {!hideRightRail && (
           <aside
             aria-label="Discovery rail"
-            className="hidden lg:block lg:w-[260px] xl:w-[300px] shrink-0 px-4 xl:px-6 py-6 sticky top-0 h-screen overflow-y-auto"
+            className="hidden lg:block lg:w-[280px] xl:w-[340px] shrink-0 px-5 xl:px-7 py-6 sticky top-0 h-screen overflow-y-auto"
           >
             {/* Pill Search Input (Cmd+K) */}
             <button
@@ -251,7 +276,7 @@ export default function WorkspaceShell({
       {/* Compact Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#0A0A0C]/95 backdrop-blur-md border-t border-[#222228] flex items-center justify-around px-2"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 min-h-[60px] pb-[env(safe-area-inset-bottom)] bg-[#0A0A0C]/95 backdrop-blur-md border-t border-[#222228] grid grid-cols-5 items-center px-1"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -261,22 +286,22 @@ export default function WorkspaceShell({
               key={item.label}
               to={item.to}
               aria-label={item.label}
-              className={`flex flex-col items-center justify-center gap-0.5 min-w-[52px] py-1 transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 transition-colors ${
                 active ? 'text-[#E85D3F]' : 'text-[#71717A]'
               }`}
             >
               <Icon size={20} weight={active ? 'fill' : 'regular'} />
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <span className="text-[10px] font-medium leading-none">{item.label}</span>
             </Link>
           );
         })}
         <Link
           to={loggedIn ? '/add-post' : '/login'}
           aria-label="Write story"
-          className="flex flex-col items-center justify-center gap-0.5 min-w-[52px] py-1 text-[#F5B800]"
+          className="flex flex-col items-center justify-center gap-0.5 py-2 text-[#F5B800]"
         >
           <PencilSimpleLine size={20} weight="fill" />
-          <span className="text-[10px] font-medium text-[#F4F4F5]">Write</span>
+          <span className="text-[10px] font-medium leading-none text-[#F4F4F5]">Write</span>
         </Link>
       </nav>
     </div>

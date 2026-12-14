@@ -25,6 +25,7 @@ import { ArticleReaderSkeleton } from '../src/components/ui/Skeleton.jsx';
 import { useTheme } from '../src/context/ThemeContext.jsx';
 import {
   calculateReadingTime,
+  copyTextSafely,
   formatEditorialDate,
 } from '../src/utils/editorialUtils.js';
 
@@ -142,12 +143,11 @@ export default function Post() {
   };
 
   const handleCopyLink = async () => {
-    const url = window.location.href;
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(url);
+    const ok = await copyTextSafely(window.location.href);
+    if (ok) {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1600);
     }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 1600);
   };
 
   const deleteHandler = async () => {
@@ -220,21 +220,21 @@ export default function Post() {
 
       {/* Top Reader Utility Bar */}
       <div className="sticky top-0 z-30 border-b backdrop-blur-md bg-[#0A0A0C]/90 border-[#222228] transition-colors">
-        <div className="max-w-[760px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
+        <div className="w-full px-3.5 sm:px-10 lg:px-14 h-14 flex items-center justify-between gap-2.5 sm:gap-4">
           <Link
             to="/all-posts"
-            className="inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
+            className="inline-flex items-center gap-1.5 sm:gap-2 text-sm font-medium whitespace-nowrap text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
           >
             <ArrowLeft size={16} />
             <span>Stories</span>
           </Link>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {isAuthor && (
               <>
                 <Link
                   to={`/edit-post/${post._id}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-[#121216] border-[#222228] text-xs font-medium text-[#F4F4F5] hover:border-[#32323C] whitespace-nowrap transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border bg-[#121216] border-[#222228] text-xs font-medium text-[#F4F4F5] hover:border-[#32323C] whitespace-nowrap transition-colors"
                 >
                   <PencilSimple size={14} />
                   <span>Edit</span>
@@ -274,11 +274,11 @@ export default function Post() {
         </div>
       </div>
 
-      {/* Centered Max-700px Article Column */}
-      <main className="max-w-[700px] mx-auto px-5 pt-10 sm:pt-14 pb-20">
+      {/* Wide Editorial Article Column */}
+      <main className="w-full max-w-[920px] mx-auto px-4 sm:px-10 pt-8 sm:pt-14 pb-20">
         {/* Story Metadata & Title */}
         <header className="mb-8">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs mb-4 tabular-nums text-[#71717A]">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs mb-3.5 sm:mb-4 tabular-nums text-[#71717A]">
             {post.topic && <span className="text-[#E85D3F]">{post.topic}</span>}
             {post.topic && <span aria-hidden="true">·</span>}
             <span>{formatEditorialDate(post.createdAt)}</span>
@@ -292,25 +292,25 @@ export default function Post() {
             )}
           </div>
 
-          <h1 className="font-serif-display text-[34px] sm:text-[44px] font-medium leading-[1.12] tracking-[-0.02em] text-balance mb-4 text-[#F4F4F5]">
+          <h1 className="font-serif-display text-[28px] sm:text-[44px] font-medium leading-[1.14] sm:leading-[1.12] tracking-[-0.02em] text-balance break-words mb-4 text-[#F4F4F5]">
             <SafeHTML htmlContent={post.title} inline />
           </h1>
 
           {post.subtitle && (
-            <p className="text-base sm:text-lg leading-relaxed mb-6 text-[#A1A1AA]">
+            <p className="text-[15px] sm:text-lg leading-relaxed mb-6 text-[#A1A1AA]">
               {post.subtitle}
             </p>
           )}
 
           {/* Author Row */}
-          <div className="flex items-center justify-between gap-4 py-4 border-y border-[#222228]">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 py-4 border-y border-[#222228]">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-full border flex items-center justify-center font-mono text-xs font-medium shrink-0 bg-[#121216] border-[#222228] text-[#F4F4F5]">
                 {initials}
               </div>
-              <div>
-                <p className="text-sm font-medium text-[#F4F4F5]">{displayAuthor}</p>
-                <p className="font-mono text-[11px] text-[#71717A]">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-[#F4F4F5] truncate">{displayAuthor}</p>
+                <p className="font-mono text-[11px] text-[#71717A] truncate">
                   {post.authorRole || 'Contributor'}
                 </p>
               </div>

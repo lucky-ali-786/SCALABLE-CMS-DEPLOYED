@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import DOMPurify from 'dompurify';
 import parse from 'html-react-parser';
 import { Check, Copy } from '@phosphor-icons/react';
+import { copyTextSafely } from './editorialUtils.js';
 
 function extractTextFromNode(node) {
   if (!node) return '';
@@ -16,11 +17,11 @@ function CopyCodeButton({ code }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(code);
+    const ok = await copyTextSafely(code);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
   };
 
   return (
@@ -70,7 +71,10 @@ const SafeHTML = ({ htmlContent = '', inline = false, paperMode = false, enableC
       if (domNode.type === 'tag' && domNode.name === 'pre') {
         const rawCode = extractTextFromNode(domNode).trim();
         return (
-          <div className="my-7 rounded-xl overflow-hidden border border-[#222228] bg-[#121216]">
+          <div
+            data-theme-lock="dark"
+            className="my-7 rounded-xl overflow-hidden border border-[#222228] bg-[#121216]"
+          >
             <div className="flex items-center justify-between px-4 py-2 border-b border-[#222228] bg-[#0A0A0C]">
               <span className="font-mono text-[11px] text-[#71717A]">Snippet</span>
               <CopyCodeButton code={rawCode} />

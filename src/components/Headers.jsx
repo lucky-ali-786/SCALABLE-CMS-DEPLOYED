@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -17,11 +17,24 @@ const Headers = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hoveredNav, setHoveredNav] = useState(null);
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1440
+  );
   const loggedIn = useSelector((state) => state.auth?.status);
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     if (latest > 44 && !scrolled) {
@@ -40,7 +53,11 @@ const Headers = () => {
 
   const springTransition = prefersReducedMotion
     ? { duration: 0.01 }
-    : { type: 'spring', stiffness: 250, damping: 28, mass: 0.85 };
+    : { type: 'spring', stiffness: 240, damping: 28, mass: 0.85 };
+
+  const targetMaxWidth = scrolled
+    ? Math.min(860, Math.max(300, viewportWidth - 24))
+    : viewportWidth;
 
   return (
     <header
@@ -62,7 +79,7 @@ const Headers = () => {
         data-scrolled={scrolled ? 'true' : 'false'}
         initial={false}
         animate={{
-          maxWidth: scrolled ? 780 : 1140,
+          maxWidth: targetMaxWidth,
           y: scrolled ? 12 : 0,
           borderRadius: scrolled ? (mobileOpen ? 20 : 9999) : 0,
         }}
@@ -78,7 +95,7 @@ const Headers = () => {
       >
         <div
           className={`flex items-center justify-between gap-4 transition-[height,padding] duration-300 ${
-            scrolled ? 'h-14 px-4 sm:px-5' : 'h-16 px-5 sm:px-8'
+            scrolled ? 'h-14 px-4 sm:px-5' : 'h-16 px-5 sm:px-10 lg:px-14'
           }`}
         >
           {/* Zone 1: Nexus Architectural Emblem + Wordmark */}

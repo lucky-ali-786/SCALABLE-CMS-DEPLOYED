@@ -1,10 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { WarningCircle } from '@phosphor-icons/react';
 import { sendotp } from '../../appwrite/auth.js';
+import { useTheme } from '../context/ThemeContext.jsx';
+import { isValidEmail } from '../utils/editorialUtils.js';
 import Button from './Button.jsx';
 import Input from './Input.jsx';
 import Logo from './Logo.jsx';
@@ -17,6 +19,7 @@ const GoogleWrapper = () => (
 );
 
 const Signup = () => {
+  const { theme } = useTheme();
   const {
     register,
     handleSubmit,
@@ -28,6 +31,10 @@ const Signup = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
 
+  useEffect(() => {
+    setCaptchaToken(null);
+  }, [theme]);
+
   const signup = async (data) => {
     setError('');
 
@@ -38,9 +45,10 @@ const Signup = () => {
 
     setIsLoading(true);
     try {
+      const trimmedEmail = data.email.trim();
       const otpResponse = await sendotp({
-        name: data.name,
-        email: data.email,
+        name: data.name.trim(),
+        email: trimmedEmail,
         password: data.password,
         captchaToken,
       });
@@ -54,7 +62,7 @@ const Signup = () => {
       }
 
       sessionStorage.setItem('verificationToken', otpResponse.verificationToken.data);
-      sessionStorage.setItem('pendingSignupEmail', data.email);
+      sessionStorage.setItem('pendingSignupEmail', trimmedEmail);
       setIsLoading(false);
       navigate('/verify-otp');
     } catch {
@@ -66,9 +74,9 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] w-full flex items-center justify-center bg-[#0A0A0C] px-4 py-12">
+    <div className="min-h-[calc(100vh-4rem)] w-full flex items-center justify-center bg-[#0A0A0C] px-3 sm:px-4 py-8 sm:py-12">
       <div className="w-full max-w-[420px]">
-        <div className="bg-[#121216] border border-[#222228] rounded-2xl p-7 sm:p-8">
+        <div className="bg-[#121216] border border-[#222228] rounded-2xl p-5 sm:p-8">
           <div className="mb-6">
             <Link to="/" className="inline-block mb-5">
               <Logo size="md" />
@@ -87,7 +95,7 @@ const Signup = () => {
               className="mb-5 p-3.5 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 flex items-start gap-2.5"
             >
               <WarningCircle size={18} weight="fill" className="text-[#EF4444] shrink-0 mt-0.5" />
-              <p className="text-xs text-[#FCA5A5] leading-relaxed">{error}</p>
+              <p className="text-xs text-[#EF4444] leading-relaxed">{error}</p>
             </div>
           )}
 
@@ -123,8 +131,7 @@ const Signup = () => {
                 required: 'Email address is required',
                 validate: {
                   matchPattern: (value) =>
-                    /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
-                    'Enter a valid email address',
+                    isValidEmail(value) || 'Enter a valid email address',
                 },
               })}
               error={errors.email?.message}
@@ -144,17 +151,21 @@ const Signup = () => {
               error={errors.password?.message}
             />
 
-            <div className="flex justify-center pt-1">
-              <Turnstile
-                ref={turnstileRef}
-                siteKey="0x4AAAAAAC6V-Oo7L_S5siey"
-                onSuccess={(token) => setCaptchaToken(token)}
-                onError={() => {
-                  setError('Verification check failed. Please retry.');
-                  setCaptchaToken(null);
-                }}
-                options={{ theme: 'dark' }}
-              />
+            <div className="flex justify-center pt-1 max-w-full overflow-hidden">
+              <div className="max-[380px]:scale-[0.9] max-[380px]:origin-center">
+                <Turnstile
+                  key={theme}
+                  ref={turnstileRef}
+                  siteKey="0x4AAAAAAC6V-Oo7L_S5siey"
+                  onSuccess={(token) => setCaptchaToken(token)}
+                  onExpire={() => setCaptchaToken(null)}
+                  onError={() => {
+                    setError('Verification check failed. Please retry.');
+                    setCaptchaToken(null);
+                  }}
+                  options={{ theme: theme === 'light' ? 'light' : 'dark' }}
+                />
+              </div>
             </div>
 
             <Button type="submit" disabled={isLoading} className="w-full h-11">

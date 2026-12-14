@@ -31,7 +31,7 @@ export default function Footers() {
 
   return (
     <footer className="relative overflow-hidden bg-[#0A0A0C] border-t border-[#222228]">
-      <div className="max-w-[1140px] mx-auto px-5 sm:px-8 pt-16 sm:pt-20 pb-8">
+      <div className="w-full px-4 sm:px-10 lg:px-14 pt-12 sm:pt-20 pb-8">
         {/* Centered Logo & Editorial Identity */}
         <div className="flex flex-col items-center text-center">
           <Link
@@ -97,7 +97,7 @@ export default function Footers() {
         className="select-none pointer-events-none text-center overflow-hidden pt-2 -mb-5 sm:-mb-8"
       >
         <span
-          className="block font-serif-display font-medium tracking-[-0.04em] leading-[0.86] text-[clamp(4.5rem,16vw,11.5rem)]"
+          className="block font-serif-display font-medium tracking-[-0.04em] leading-[0.86] text-[clamp(3.75rem,18vw,11.5rem)]"
           style={{ color: 'var(--nx-watermark)' }}
         >
           Nexus

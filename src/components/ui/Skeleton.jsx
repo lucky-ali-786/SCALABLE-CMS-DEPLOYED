@@ -29,7 +29,7 @@ export function FeedRowSkeleton() {
 
 export function ArticleReaderSkeleton() {
   return (
-    <div className="max-w-[700px] mx-auto px-5 py-12 animate-pulse space-y-8">
+    <div className="w-full max-w-[920px] mx-auto px-5 sm:px-10 py-12 animate-pulse space-y-8">
       <div className="space-y-4">
         <div className="w-40 h-3.5 rounded bg-[#18181D]" />
         <div className="w-full h-11 rounded bg-[#18181D]" />

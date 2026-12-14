@@ -10,6 +10,7 @@ import {
   parseOtpPaste,
   suggestTagsLocally,
   refineHeadlineLocally,
+  isValidEmail,
 } from './editorialUtils.js';
 
 test('calculateReadingTime estimates minutes accurately from HTML content', () => {
@@ -73,4 +74,13 @@ test('writing assist helpers return sensible tags and headlines', () => {
   assert.ok(tags.includes('Typography'));
   assert.ok(tags.includes('Systems'));
   assert.equal(refineHeadlineLocally('how to build calm tools.', 'concise'), 'Build calm tools');
+});
+
+test('isValidEmail accepts modern TLDs and plus aliases while rejecting invalid strings', () => {
+  assert.equal(isValidEmail('writer@studio.design'), true);
+  assert.equal(isValidEmail('name+newsletter@company.tech'), true);
+  assert.equal(isValidEmail('  reader@nexus.io  '), true);
+  assert.equal(isValidEmail('not-an-email'), false);
+  assert.equal(isValidEmail('missing@domain'), false);
+  assert.equal(isValidEmail('bad@domain.c'), false);
 });

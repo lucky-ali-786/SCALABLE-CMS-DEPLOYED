@@ -28,7 +28,7 @@ function BentoCardShell({ children, index = 0 }) {
         opacity: { duration: 0.45, delay: index * 0.05, ease: SMOOTH_EASE },
         y: { type: 'spring', stiffness: 360, damping: 28 },
       }}
-      className="bg-[#121216] border border-[#222228] hover:border-[#32323C] rounded-2xl p-6 flex flex-col justify-between transition-colors duration-200"
+      className="bg-[#121216] border border-[#222228] hover:border-[#32323C] rounded-2xl p-4 sm:p-6 flex flex-col justify-between transition-colors duration-200"
     >
       {children}
     </motion.div>
@@ -132,7 +132,7 @@ function ScheduleMessagesCard() {
     <BentoCardShell index={1}>
       <div
         data-testid="schedule-messages-card"
-        className="h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] p-3.5 flex flex-col justify-between overflow-hidden"
+        className="min-h-[144px] sm:h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden"
       >
         {/* Top Row: Note Title + Live Queue Pill */}
         <div className="flex items-center justify-between gap-2">
@@ -181,7 +181,7 @@ function ScheduleMessagesCard() {
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => handleSelectSlot(slot.id)}
-                className={`relative py-1.5 px-1 rounded-md font-mono text-[10px] tabular-nums transition-colors duration-150 ${
+                className={`relative py-1.5 px-0.5 sm:px-1 rounded-md font-mono text-[9.5px] sm:text-[10px] whitespace-nowrap tabular-nums transition-colors duration-150 ${
                   isSelected
                     ? 'text-[#F4F4F5]'
                     : 'text-[#71717A] hover:text-[#A1A1AA]'
@@ -285,7 +285,7 @@ function WritingAssistCard() {
 
   return (
     <BentoCardShell index={2}>
-      <div className="h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] p-4 flex flex-col justify-between overflow-hidden">
+      <div className="min-h-[144px] sm:h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 overflow-hidden">
         <div className="space-y-1.5">
           <div className="font-mono text-[10px] text-[#71717A]">
             {refined ? 'Sharpened headline' : 'Rough draft note'}
@@ -403,32 +403,34 @@ function PublishChecklistCard() {
 function SafeDeliveryCard() {
   return (
     <BentoCardShell index={4}>
-      <div className="h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] px-4 py-3 flex items-center justify-between gap-2">
-        <div className="flex flex-col items-center gap-1.5 text-center w-20">
-          <div className="w-9 h-9 rounded-lg bg-[#121216] border border-[#222228] flex items-center justify-center text-[#A1A1AA]">
-            <FileText size={17} />
+      <div className="min-h-[144px] sm:h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] px-2.5 sm:px-4 py-3 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="flex flex-col items-center gap-1.5 text-center w-14 sm:w-20 shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#121216] border border-[#222228] flex items-center justify-center text-[#A1A1AA]">
+            <FileText size={16} />
           </div>
-          <span className="font-mono text-[10px] text-[#71717A]">Draft</span>
+          <span className="font-mono text-[9.5px] sm:text-[10px] text-[#71717A]">Draft</span>
         </div>
 
         <div className="flex-1 h-px bg-[#222228]" aria-hidden="true" />
 
-        <div className="flex flex-col items-center gap-1.5 text-center px-2">
-          <div className="w-10 h-10 rounded-lg bg-[#121216] border border-[#E85D3F]/45 flex items-center justify-center text-[#E85D3F]">
-            <ShieldCheck size={19} weight="regular" />
+        <div className="flex flex-col items-center gap-1.5 text-center px-1 sm:px-2 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#121216] border border-[#E85D3F]/45 flex items-center justify-center text-[#E85D3F]">
+            <ShieldCheck size={18} weight="regular" />
           </div>
-          <span className="font-mono text-[10px] text-[#F4F4F5] leading-tight max-w-[118px]">
+          <span className="font-mono text-[9.5px] sm:text-[10px] text-[#F4F4F5] leading-tight max-w-[108px] sm:max-w-[118px]">
             Clean Formatting &amp; Account Protection
           </span>
         </div>
 
         <div className="flex-1 h-px bg-[#222228]" aria-hidden="true" />
 
-        <div className="flex flex-col items-center gap-1.5 text-center w-20">
-          <div className="w-9 h-9 rounded-lg bg-[#121216] border border-[#22C55E]/40 flex items-center justify-center text-[#22C55E]">
-            <BookOpen size={17} />
+        <div className="flex flex-col items-center gap-1.5 text-center w-14 sm:w-20 shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#121216] border border-[#22C55E]/40 flex items-center justify-center text-[#22C55E]">
+            <BookOpen size={16} />
           </div>
-          <span className="font-mono text-[10px] text-[#71717A]">Published Reader</span>
+          <span className="font-mono text-[9.5px] sm:text-[10px] text-[#71717A] leading-tight">
+            Published Reader
+          </span>
         </div>
       </div>
 
@@ -512,10 +514,10 @@ function InstantDiscoveryCard({ onOpenPalette }) {
 
 export default function BentoShowcaseGrid({ onOpenPalette }) {
   return (
-    <section className="max-w-[1140px] mx-auto px-5 sm:px-8 py-20 border-t border-[#222228]">
-      <div className="max-w-xl mb-12">
-        <p className="font-mono text-xs text-[#71717A] mb-3">Built for focus</p>
-        <h2 className="font-serif-display text-3xl sm:text-4xl text-[#F4F4F5] text-balance">
+    <section className="w-full px-4 sm:px-10 lg:px-14 py-14 sm:py-20 border-t border-[#222228]">
+      <div className="max-w-xl mb-8 sm:mb-12">
+        <p className="font-mono text-xs text-[#71717A] mb-2.5 sm:mb-3">Built for focus</p>
+        <h2 className="font-serif-display text-2xl sm:text-4xl text-[#F4F4F5] text-balance">
           Everything you need, nothing you don&rsquo;t.
         </h2>
       </div>

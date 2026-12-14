@@ -28,7 +28,7 @@ export const TESTIMONIALS = [
   {
     id: 't-3',
     quote:
-      'Live discussions underneath each issue turned a one-way newsletter into a genuine salon. Half of my best column ideas now begin in the comments.',
+      'Reader discussions underneath each issue turned a one-way newsletter into a genuine salon. Half of my best column ideas now begin in the comments.',
     author: 'Priya Subramanian',
     role: 'Independent Writer · Quiet Economics',
     initials: 'PS',
@@ -68,7 +68,7 @@ export const TESTIMONIALS = [
   {
     id: 't-8',
     quote:
-      'Real-time reader responses give every essay a second life after publication. Our Q&A threads stay thoughtful weeks after an issue goes out.',
+      'Thoughtful reader responses give every essay a second life after publication. Our Q&A threads stay active weeks after an issue goes out.',
     author: 'Tomasz Zielinski',
     role: 'Infrastructure Writer · Latency Journal',
     initials: 'TZ',

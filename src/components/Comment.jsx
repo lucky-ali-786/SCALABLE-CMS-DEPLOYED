@@ -173,18 +173,11 @@ function Comment({ postId, postAuthorId, onCountChange }) {
       />
 
       {/* Discussion Header */}
-      <div className="flex items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <h2 className="font-serif-display text-2xl text-[#F4F4F5]">Discussion</h2>
-          <span className="font-mono text-xs tabular-nums text-[#71717A]">
-            {comments.length}
-          </span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#71717A]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
-          <span>Live</span>
-        </div>
+      <div className="flex items-center gap-3 mb-6">
+        <h2 className="font-serif-display text-2xl text-[#F4F4F5]">Discussion</h2>
+        <span className="font-mono text-xs tabular-nums text-[#71717A]">
+          {comments.length}
+        </span>
       </div>
 
       {/* Auto-Expanding Comment Composer */}
@@ -203,8 +196,8 @@ function Comment({ postId, postAuthorId, onCountChange }) {
               rows={2}
               className="w-full px-4 pt-3.5 pb-2 bg-transparent text-sm resize-none focus:outline-none text-[#F4F4F5] placeholder-[#71717A]"
             />
-            <div className="flex items-center justify-between px-4 py-2.5 border-t border-[#222228]">
-              <span className="font-mono text-[11px] text-[#71717A]">
+            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 border-t border-[#222228]">
+              <span className="font-mono text-[11px] text-[#71717A] truncate min-w-0">
                 Commenting as {userData.name || 'Writer'}
               </span>
               <button
@@ -300,7 +293,7 @@ function Comment({ postId, postAuthorId, onCountChange }) {
                   </div>
 
                   {editingId === comment._id ? (
-                    <div className="pl-9 space-y-2.5 mt-2">
+                    <div className="pl-0 sm:pl-9 space-y-2.5 mt-2">
                       <textarea
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
@@ -328,7 +321,7 @@ function Comment({ postId, postAuthorId, onCountChange }) {
                       </div>
                     </div>
                   ) : (
-                    <p className="pl-9 text-sm leading-relaxed text-[#D4D4D8]">
+                    <p className="pl-0 sm:pl-9 text-sm leading-relaxed text-[#D4D4D8] break-words">
                       {comment.content}
                     </p>
                   )}

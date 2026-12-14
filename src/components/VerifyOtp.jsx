@@ -138,7 +138,7 @@ const VerifyOtp = () => {
               className="mb-5 p-3.5 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 flex items-start gap-2.5"
             >
               <WarningCircle size={18} weight="fill" className="text-[#EF4444] shrink-0 mt-0.5" />
-              <p className="text-xs text-[#FCA5A5]">{error}</p>
+              <p className="text-xs text-[#EF4444] leading-relaxed">{error}</p>
             </div>
           )}
 

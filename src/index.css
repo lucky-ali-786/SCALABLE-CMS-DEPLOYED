@@ -5,6 +5,7 @@
 @layer base {
   :root,
   html[data-theme="dark"] {
+    color-scheme: dark;
     --nx-canvas: #0A0A0C;
     --nx-surface: #121216;
     --nx-surface-hover: #18181D;
@@ -20,6 +21,7 @@
   }
 
   html[data-theme="light"] {
+    color-scheme: light;
     --nx-canvas: #FAF9F6;
     --nx-surface: #FFFFFF;
     --nx-surface-hover: #F2F0EA;
@@ -66,6 +68,9 @@
 html[data-theme="light"] .bg-\[\#0A0A0C\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
   background-color: #FAF9F6;
 }
+html[data-theme="light"] .bg-\[\#0A0A0C\]\/60:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: rgba(242, 240, 234, 0.72);
+}
 html[data-theme="light"] .bg-\[\#0A0A0C\]\/90:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
 html[data-theme="light"] .bg-\[\#0A0A0C\]\/92:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
 html[data-theme="light"] .bg-\[\#0A0A0C\]\/95:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
@@ -85,6 +90,9 @@ html[data-theme="light"] .hover\:bg-\[\#18181D\]:hover:not([data-theme-lock="dar
 html[data-theme="light"] .hover\:bg-\[\#121216\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
 html[data-theme="light"] .hover\:bg-\[\#121216\]\/70:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
   background-color: #EFECE5;
+}
+html[data-theme="light"] .hover\:bg-\[\#222228\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: #E4E2DC;
 }
 html[data-theme="light"] .border-\[\#222228\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
   border-color: #E4E2DC;
@@ -139,9 +147,18 @@ html[data-theme="light"] .bg-\[\#EF4444\].text-\[\#F4F4F5\] {
 /* Editorial article prose styling for Dark Obsidian and Warm Paper modes */
 .nexus-prose {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.78;
+  font-size: 1rem;
+  line-height: 1.76;
   color: #D4D4D8;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+@media (min-width: 640px) {
+  .nexus-prose {
+    font-size: 1.0625rem;
+    line-height: 1.78;
+  }
 }
 
 .nexus-prose.paper-mode,

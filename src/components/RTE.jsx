@@ -17,18 +17,15 @@ function EditorialEditorField({ value, onChange }) {
 
   useEffect(() => {
     if (!editorRef.current) return;
-    if (value !== lastExternalValue.current && editorRef.current.innerHTML !== value) {
-      editorRef.current.innerHTML = value || '';
-      lastExternalValue.current = value || '';
+    const nextHtml = value || '';
+    if (
+      (nextHtml !== lastExternalValue.current || (!editorRef.current.innerHTML && nextHtml)) &&
+      editorRef.current.innerHTML !== nextHtml
+    ) {
+      editorRef.current.innerHTML = nextHtml;
+      lastExternalValue.current = nextHtml;
     }
   }, [value]);
-
-  useEffect(() => {
-    if (editorRef.current && value && !editorRef.current.innerHTML) {
-      editorRef.current.innerHTML = value;
-      lastExternalValue.current = value;
-    }
-  }, []);
 
   const syncValue = () => {
     if (!editorRef.current) return;
@@ -90,7 +87,7 @@ function EditorialEditorField({ value, onChange }) {
       <div className="relative">
         {(!value || value === '<p><br></p>' || value === '<br>') && (
           <div className="pointer-events-none absolute top-5 left-5 text-[#71717A] text-base">
-            Begin your story… Write clearly, format with the bar above, or open Writing Assist.
+            Begin your story… Write clearly, format with the bar above, or use Generate Draft.
           </div>
         )}
         <div

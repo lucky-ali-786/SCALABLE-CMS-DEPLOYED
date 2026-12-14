@@ -7,7 +7,7 @@ import FeedView from '../src/components/FeedView.jsx';
 const Allposts = () => {
   const outletContext = useOutletContext() || {};
   const [searchParams] = useSearchParams();
-  const initialQuery = searchParams.get('search') || '';
+  const initialQuery = searchParams.get('search') || searchParams.get('topic') || '';
 
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);

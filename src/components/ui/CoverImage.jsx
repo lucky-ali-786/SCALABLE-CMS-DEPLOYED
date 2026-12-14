@@ -7,9 +7,10 @@ export default function CoverImage({
   className = '',
   paperMode = false,
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const hasFailed = !src || failedSrc === src;
 
-  if (!src || failed) {
+  if (hasFailed) {
     return (
       <div
         className={`w-full h-full flex flex-col items-center justify-center gap-2 px-4 text-center border ${
@@ -29,7 +30,7 @@ export default function CoverImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
       className={`w-full h-full object-cover block ${className}`}
     />
   );
