@@ -65,7 +65,7 @@ export default function FeedView({
               type="button"
               onClick={onOpenPalette}
               aria-label="Open quick search"
-              className="xl:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121216] border border-[#222228] text-xs text-[#A1A1AA]"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121216] border border-[#222228] text-xs text-[#A1A1AA]"
             >
               <MagnifyingGlass size={14} />
               <span className="font-mono text-[11px]">⌘K</span>

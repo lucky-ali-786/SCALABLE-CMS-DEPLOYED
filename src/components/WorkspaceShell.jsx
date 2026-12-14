@@ -48,11 +48,11 @@ export default function WorkspaceShell({
 
   return (
     <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F5] pb-16 md:pb-0 transition-colors duration-200">
-      <div className="max-w-[1260px] mx-auto flex justify-center">
-        {/* Left Sticky Rail (232px desktop, 72px slim icon rail md) */}
+      <div className="max-w-[1280px] mx-auto flex justify-center">
+        {/* Left Sticky Rail (232px xl, 196px lg, 72px slim icon rail md) */}
         <aside
           aria-label="Workspace navigation"
-          className="hidden md:flex flex-col justify-between sticky top-0 h-screen md:w-[72px] lg:w-[232px] shrink-0 px-3 lg:px-5 py-6 border-r border-[#222228]"
+          className="hidden md:flex flex-col justify-between sticky top-0 h-screen md:w-[72px] lg:w-[196px] xl:w-[232px] shrink-0 px-3 xl:px-5 py-6 border-r border-[#222228]"
         >
           <div className="space-y-6">
             <Link to="/" className="block px-2">
@@ -157,20 +157,20 @@ export default function WorkspaceShell({
 
         {/* Center Main Column */}
         <div
-          className={`w-full min-w-0 ${
+          className={`flex-1 min-w-0 ${
             hideRightRail
               ? 'max-w-[920px]'
-              : 'max-w-[680px] border-r border-[#222228]'
+              : 'max-w-[680px] lg:border-r lg:border-[#222228]'
           }`}
         >
           {children}
         </div>
 
-        {/* Right Quiet Discovery Rail (300px, xl+) */}
+        {/* Right Quiet Discovery Rail (260px lg, 300px xl+) */}
         {!hideRightRail && (
           <aside
             aria-label="Discovery rail"
-            className="hidden xl:block w-[300px] shrink-0 px-6 py-6 sticky top-0 h-screen overflow-y-auto"
+            className="hidden lg:block lg:w-[260px] xl:w-[300px] shrink-0 px-4 xl:px-6 py-6 sticky top-0 h-screen overflow-y-auto"
           >
             {/* Pill Search Input (Cmd+K) */}
             <button

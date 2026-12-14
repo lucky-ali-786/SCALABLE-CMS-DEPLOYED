@@ -10,7 +10,6 @@ import {
   Image as ImageIcon,
   X,
   CalendarBlank,
-  SlidersHorizontal,
   Check,
 } from '@phosphor-icons/react';
 import RTE from './RTE.jsx';
@@ -40,8 +39,7 @@ const POSTS = ({ posts }) => {
   const [saveState, setSaveState] = useState(posts ? 'Saved' : 'Draft');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Optional scheduling & settings drawer (backed by createPost / updatePost / scheduledpost)
-  const [showSettings, setShowSettings] = useState(false);
+  // Scheduling & publishing controls (always visible, backed by createPost / updatePost / scheduledpost)
   const [scheduledTime, setScheduledTime] = useState('');
   const [isScheduling, setIsScheduling] = useState(false);
 
@@ -261,33 +259,16 @@ const POSTS = ({ posts }) => {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <button
-                type="button"
+              <PixelPromptButton
+                variant="accent"
+                size="sm"
+                icon={Sparkle}
+                instant
+                ariaLabel={showAssist ? 'Close Generate Draft panel' : 'Open Generate Draft panel'}
                 onClick={() => setShowAssist((prev) => !prev)}
-                aria-expanded={showAssist}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
-                  showAssist
-                    ? 'bg-[#E85D3F]/12 border-[#E85D3F]/45 text-[#F4F4F5]'
-                    : 'bg-[#121216] border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5] hover:border-[#32323C]'
-                }`}
               >
-                <Sparkle size={15} weight={showAssist ? 'fill' : 'regular'} />
-                <span className="hidden sm:inline">Generate Draft</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSettings((prev) => !prev)}
-                aria-expanded={showSettings}
-                aria-label="Publishing settings"
-                className={`p-2 rounded-lg border text-xs transition-colors ${
-                  showSettings
-                    ? 'bg-[#18181D] border-[#32323C] text-[#F4F4F5]'
-                    : 'bg-[#121216] border-[#222228] text-[#A1A1AA] hover:text-[#F4F4F5]'
-                }`}
-              >
-                <SlidersHorizontal size={16} />
-              </button>
+                Generate Draft
+              </PixelPromptButton>
 
               <button
                 type="button"
@@ -354,9 +335,10 @@ const POSTS = ({ posts }) => {
 
                 <PixelPromptButton
                   variant="accent"
+                  size="md"
                   icon={Sparkle}
-                  loadingLabel="Generating…"
-                  successLabel="Draft Ready"
+                  loadingLabel="Generating draft…"
+                  successLabel="Draft ready"
                   onClick={handleGenerateDraft}
                 >
                   Generate Draft
@@ -422,8 +404,8 @@ const POSTS = ({ posts }) => {
             </section>
           )}
 
-          {/* Optional Publishing Settings & Scheduling Drawer */}
-          {showSettings && (
+          {/* Always-Visible Publishing & Schedule Controls (No extra toggle click required) */}
+          {!previewMode && (
             <section
               aria-label="Story publishing settings"
               className="p-5 rounded-2xl bg-[#121216] border border-[#222228] grid grid-cols-1 md:grid-cols-2 gap-5"
