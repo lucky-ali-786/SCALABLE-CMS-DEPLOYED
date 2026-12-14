@@ -12,7 +12,6 @@ import {
   Sparkle,
   Command,
 } from '@phosphor-icons/react';
-import PixelPromptButton from './ui/PixelPromptButton.jsx';
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
@@ -280,8 +279,7 @@ function WritingAssistCard() {
   const prefersReduced = useReducedMotion();
   const [refined, setRefined] = useState(false);
 
-  const handleRefine = async () => {
-    await new Promise((r) => setTimeout(r, 420));
+  const handleRefine = () => {
     setRefined((prev) => !prev);
   };
 
@@ -316,15 +314,14 @@ function WritingAssistCard() {
           <div className="flex items-center gap-2 font-mono text-[11px] text-[#71717A]">
             <span>{refined ? 'Architecture · Design' : 'Untagged draft'}</span>
           </div>
-          <PixelPromptButton
-            size="sm"
-            icon={Sparkle}
-            loadingLabel="Refining…"
-            successLabel={refined ? 'Sharpened' : 'Restored'}
+          <button
+            type="button"
             onClick={handleRefine}
+            className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] whitespace-nowrap transition-colors"
           >
-            {refined ? 'Reset' : 'Refine'}
-          </PixelPromptButton>
+            <Sparkle size={13} className="text-[#E85D3F]" />
+            <span>{refined ? 'Reset' : 'Refine'}</span>
+          </button>
         </div>
       </div>
 

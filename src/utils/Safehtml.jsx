@@ -1,8 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import DOMPurify from 'dompurify';
 import parse from 'html-react-parser';
-import { Copy } from '@phosphor-icons/react';
-import PixelPromptButton from '../components/ui/PixelPromptButton.jsx';
+import { Check, Copy } from '@phosphor-icons/react';
 
 function extractTextFromNode(node) {
   if (!node) return '';
@@ -11,6 +10,38 @@ function extractTextFromNode(node) {
     return node.children.map(extractTextFromNode).join('');
   }
   return '';
+}
+
+function CopyCodeButton({ code }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(code);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-[11px] font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
+    >
+      {copied ? (
+        <>
+          <Check size={12} weight="bold" className="text-[#22C55E]" />
+          <span className="text-[#22C55E]">Copied</span>
+        </>
+      ) : (
+        <>
+          <Copy size={12} />
+          <span>Copy Code</span>
+        </>
+      )}
+    </button>
+  );
 }
 
 const SafeHTML = ({ htmlContent = '', inline = false, paperMode = false, enableCodeCopy = false }) => {
@@ -42,20 +73,7 @@ const SafeHTML = ({ htmlContent = '', inline = false, paperMode = false, enableC
           <div className="my-7 rounded-xl overflow-hidden border border-[#222228] bg-[#121216]">
             <div className="flex items-center justify-between px-4 py-2 border-b border-[#222228] bg-[#0A0A0C]">
               <span className="font-mono text-[11px] text-[#71717A]">Snippet</span>
-              <PixelPromptButton
-                size="sm"
-                variant="dark"
-                icon={Copy}
-                loadingLabel="Copying…"
-                successLabel="Copied"
-                onClick={async () => {
-                  if (navigator.clipboard?.writeText) {
-                    await navigator.clipboard.writeText(rawCode);
-                  }
-                }}
-              >
-                Copy Code
-              </PixelPromptButton>
+              <CopyCodeButton code={rawCode} />
             </div>
             <pre className="!my-0 !border-0 !rounded-none !bg-transparent overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#E4E4E7]">
               <code>{rawCode}</code>

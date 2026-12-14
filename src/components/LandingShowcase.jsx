@@ -1,39 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Moon, Sun, BookOpenText } from '@phosphor-icons/react';
+import { ArrowRight, BookOpenText } from '@phosphor-icons/react';
 import DotMatrixButton from './ui/DotMatrixButton.jsx';
 import CompareSlider from './ui/CompareSlider.jsx';
-import PixelPromptButton from './ui/PixelPromptButton.jsx';
 import BentoShowcaseGrid from './BentoShowcaseGrid.jsx';
 import TestimonialsMarqueeGrid from './TestimonialsMarqueeGrid.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 
 function ArticleSurfaceMock({ mode }) {
-  if (mode === 'raw') {
-    return (
-      <div
-        data-theme-lock="dark"
-        className="w-full h-full bg-[#0E0E12] text-[#A1A1AA] p-6 sm:p-10 font-mono text-xs sm:text-[13px] leading-relaxed flex flex-col justify-center"
-      >
-        <div className="max-w-xl mx-auto w-full space-y-3 pt-6">
-          <p className="text-[#71717A]"># The Architecture of Calm Reading Rooms</p>
-          <p className="text-[#71717A]">author: Claire Halvorsen · 10 min read</p>
-          <p className="text-[#D4D4D8]">
-            Walk into a well-proportioned public library at four in the afternoon and your posture changes before you open a book.
-          </p>
-          <p className="text-[#E85D3F]">
-            &gt; Good rooms and good essays share the same generosity: they give the eye somewhere quiet to rest between ideas.
-          </p>
-          <p className="text-[#A1A1AA]">## Measure, Margin, and Silence</p>
-          <p className="text-[#71717A]">
-            In print typography, line length, leading, and outer margin govern pacing rather than decoration.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   const isPaper = mode === 'paper';
 
   return (
@@ -89,13 +64,7 @@ const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 export default function LandingShowcase({ onOpenPalette }) {
   const { theme, setTheme } = useTheme();
   const prefersReduced = useReducedMotion();
-  const [compareMode, setCompareMode] = useState('theme'); // 'theme' | 'draft'
   const [sliderPos, setSliderPos] = useState(theme === 'light' ? 28 : 72);
-
-  const handleThemePreset = (nextTheme) => {
-    setTheme(nextTheme);
-    setSliderPos(nextTheme === 'light' ? 22 : 78);
-  };
 
   const reveal = (delay = 0) =>
     prefersReduced
@@ -150,68 +119,22 @@ export default function LandingShowcase({ onOpenPalette }) {
 
         {/* Live Interactive CompareSlider that shifts the whole application theme */}
         <motion.div {...reveal(0.24)} className="mt-14 sm:mt-16">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+          <div className="mb-4">
             <h2 className="font-serif-display text-xl sm:text-2xl text-[#F4F4F5]">
               Write in Markdown. Read like a print magazine.
             </h2>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {compareMode === 'theme' && (
-                <PixelPromptButton
-                  size="sm"
-                  icon={theme === 'light' ? Moon : Sun}
-                  loadingLabel="Shifting…"
-                  successLabel={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
-                  onClick={() => handleThemePreset(theme === 'light' ? 'dark' : 'light')}
-                >
-                  {theme === 'light' ? 'Switch to Dark' : 'Switch to Light'}
-                </PixelPromptButton>
-              )}
-
-              <div className="inline-flex items-center p-1 rounded-lg bg-[#121216] border border-[#222228]">
-                {[
-                  { id: 'theme', label: 'Dark vs. Light' },
-                  { id: 'draft', label: 'Notes vs. Published' },
-                ].map((tab) => {
-                  const active = compareMode === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setCompareMode(tab.id)}
-                      className={`relative px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                        active ? 'text-[#F4F4F5]' : 'text-[#71717A] hover:text-[#F4F4F5]'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="compare-mode-pill"
-                          transition={
-                            prefersReduced
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 420, damping: 32 }
-                          }
-                          className="absolute inset-0 rounded-md bg-[#18181D] border border-[#222228]"
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           <CompareSlider
             className="h-[340px] sm:h-[360px]"
             ariaLabel="Drag across to compare and shift application theme between dark and light"
-            value={compareMode === 'theme' ? sliderPos : undefined}
-            onPositionChange={compareMode === 'theme' ? setSliderPos : undefined}
-            onThemeShift={compareMode === 'theme' ? setTheme : undefined}
-            leftLabel={compareMode === 'theme' ? 'Obsidian Dark' : 'Raw Notes'}
-            rightLabel={compareMode === 'theme' ? 'Warm Paper Light' : 'Published Essay'}
-            leftContent={<ArticleSurfaceMock mode={compareMode === 'theme' ? 'dark' : 'raw'} />}
-            rightContent={<ArticleSurfaceMock mode={compareMode === 'theme' ? 'paper' : 'dark'} />}
+            value={sliderPos}
+            onPositionChange={setSliderPos}
+            onThemeShift={setTheme}
+            leftLabel="Obsidian Dark"
+            rightLabel="Warm Paper Light"
+            leftContent={<ArticleSurfaceMock mode="dark" />}
+            rightContent={<ArticleSurfaceMock mode="paper" />}
           />
         </motion.div>
       </section>

@@ -15,11 +15,10 @@ import {
 } from '../../appwrite/comment.js';
 import Toast from './Toast.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
-import PixelPromptButton from './ui/PixelPromptButton.jsx';
 import { CommentSkeleton } from './ui/Skeleton.jsx';
 import { formatRelativeTime } from '../utils/editorialUtils.js';
 
-function Comment({ postId, postAuthorId, paperMode = false, onCountChange }) {
+function Comment({ postId, postAuthorId, onCountChange }) {
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -208,17 +207,14 @@ function Comment({ postId, postAuthorId, paperMode = false, onCountChange }) {
               <span className="font-mono text-[11px] text-[#71717A]">
                 Commenting as {userData.name || 'Writer'}
               </span>
-              <PixelPromptButton
-                size="sm"
-                variant={paperMode ? 'paper' : 'accent'}
-                icon={PaperPlaneRight}
+              <button
+                type="submit"
                 disabled={submitting || !commentText.trim()}
-                loadingLabel="Posting…"
-                successLabel="Posted"
-                onClick={handleAddComment}
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#E85D3F] hover:bg-[#F26D50] text-xs font-medium text-[#FFFFFF] whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Respond
-              </PixelPromptButton>
+                <PaperPlaneRight size={13} weight="fill" />
+                <span>{submitting ? 'Posting…' : 'Respond'}</span>
+              </button>
             </div>
           </div>
         </form>

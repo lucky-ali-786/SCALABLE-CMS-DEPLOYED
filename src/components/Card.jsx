@@ -4,6 +4,7 @@ import {
   Heart,
   ChatCircle,
   ShareNetwork,
+  Check,
 } from '@phosphor-icons/react';
 import { togglelike, mylikes, getlikes } from '../../appwrite/likes.js';
 import { getUser } from '../../appwrite/auth.js';
@@ -13,7 +14,6 @@ import {
   formatEditorialDate,
 } from '../utils/editorialUtils.js';
 import CoverImage from './ui/CoverImage.jsx';
-import PixelPromptButton from './ui/PixelPromptButton.jsx';
 
 const Card = ({
   _id,
@@ -34,6 +34,7 @@ const Card = ({
   const [isLiked, setIsLiked] = useState(false);
   const [isLoadingLike, setIsLoadingLike] = useState(false);
   const [resolvedAuthor, setResolvedAuthor] = useState(authorName || '');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (authorName) {
@@ -115,6 +116,8 @@ const Card = ({
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(shareUrl);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
   };
 
   const displayAuthor = resolvedAuthor || 'Nexus Writer';
@@ -200,16 +203,24 @@ const Card = ({
             </div>
 
             <div className="flex items-center gap-2.5">
-              <PixelPromptButton
-                size="sm"
-                icon={ShareNetwork}
-                loadingLabel="Copying…"
-                successLabel="Copied"
-                ariaLabel={`Copy link to ${title}`}
+              <button
+                type="button"
+                aria-label={`Copy link to ${title}`}
                 onClick={handleShare}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
               >
-                Share
-              </PixelPromptButton>
+                {copied ? (
+                  <>
+                    <Check size={13} weight="bold" className="text-[#22C55E]" />
+                    <span className="text-[#22C55E]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <ShareNetwork size={14} />
+                    <span>Share</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

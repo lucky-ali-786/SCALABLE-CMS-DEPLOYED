@@ -10,7 +10,6 @@ import {
 } from '@phosphor-icons/react';
 import Card from './Card.jsx';
 import CompareSlider from './ui/CompareSlider.jsx';
-import PixelPromptButton from './ui/PixelPromptButton.jsx';
 import { FeedRowSkeleton } from './ui/Skeleton.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import {
@@ -243,17 +242,17 @@ export default function FeedView({
             </div>
             <h2 className="font-serif-display text-2xl text-[#F4F4F5] mb-2">{emptyTitle}</h2>
             <p className="text-sm text-[#A1A1AA] mb-6 leading-relaxed">{emptyDescription}</p>
-            <PixelPromptButton
-              icon={ArrowsClockwise}
-              loadingLabel="Resetting…"
-              successLabel="Filters Cleared"
+            <button
+              type="button"
               onClick={() => {
                 setSearchQuery('');
                 setPacing('all');
               }}
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] transition-colors"
             >
-              Reset Filters
-            </PixelPromptButton>
+              <ArrowsClockwise size={14} />
+              <span>Reset Filters</span>
+            </button>
           </div>
         )}
       </div>

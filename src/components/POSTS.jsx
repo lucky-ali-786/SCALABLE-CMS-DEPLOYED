@@ -13,9 +13,7 @@ import {
   Check,
 } from '@phosphor-icons/react';
 import RTE from './RTE.jsx';
-import DotMatrixButton from './ui/DotMatrixButton.jsx';
 import PixelPromptButton from './ui/PixelPromptButton.jsx';
-import CompareSlider from './ui/CompareSlider.jsx';
 import SafeHTML from '../utils/Safehtml.jsx';
 import Toast from './Toast.jsx';
 import {
@@ -284,8 +282,12 @@ const POSTS = ({ posts }) => {
                 <span className="hidden sm:inline">{previewMode ? 'Edit' : 'Preview'}</span>
               </button>
 
-              {/* Primary Publish DotMatrixButton */}
-              <DotMatrixButton type="submit" disabled={isSubmitting}>
+              {/* Simple Lightweight Publish Button */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex items-center justify-center px-4 h-9 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-xs font-medium text-[#FFFFFF] whitespace-nowrap transition-colors disabled:opacity-55 disabled:cursor-not-allowed"
+              >
                 {isSubmitting
                   ? 'Publishing…'
                   : posts
@@ -293,7 +295,7 @@ const POSTS = ({ posts }) => {
                   : watchedStatus === 'inactive'
                   ? 'Save Draft'
                   : 'Publish Story'}
-              </DotMatrixButton>
+              </button>
             </div>
           </div>
         </header>
@@ -345,18 +347,18 @@ const POSTS = ({ posts }) => {
                 </PixelPromptButton>
               </div>
 
-              {/* CompareSlider: Current Canvas vs. Generated Draft */}
+              {/* Direct Generated Draft Preview with Apply Option */}
               {generatedDraftHtml && (
                 <div className="space-y-3 pt-3 border-t border-[#222228]">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-mono text-[11px] text-[#A1A1AA]">
-                      Compare Current Canvas vs. Generated Draft
+                      Generated Draft Preview
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setGeneratedDraftHtml(null)}
-                        className="px-2.5 py-1 rounded-lg border border-[#222228] text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
+                        className="px-3 py-1.5 rounded-lg border border-[#222228] hover:border-[#32323C] text-xs text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
                       >
                         Dismiss
                       </button>
@@ -367,7 +369,7 @@ const POSTS = ({ posts }) => {
                           setGeneratedDraftHtml(null);
                           setToast({ message: 'Generated draft applied to canvas.', type: 'success' });
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#E85D3F] hover:bg-[#F26D50] text-xs font-medium text-[#FFFFFF]"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#E85D3F] hover:bg-[#F26D50] text-xs font-medium text-[#FFFFFF] transition-colors"
                       >
                         <Check size={13} weight="bold" />
                         <span>Apply Draft</span>
@@ -375,30 +377,9 @@ const POSTS = ({ posts }) => {
                     </div>
                   </div>
 
-                  <CompareSlider
-                    className="h-[220px]"
-                    ariaLabel="Compare current draft with generated draft"
-                    leftLabel="Current Canvas"
-                    rightLabel="Generated Draft"
-                    leftContent={
-                      <div
-                        data-theme-lock="dark"
-                        className="w-full h-full p-6 pt-11 bg-[#0A0A0C] text-xs text-[#A1A1AA] overflow-y-auto"
-                      >
-                        <SafeHTML
-                          htmlContent={watchedContent || '<p>No draft text yet.</p>'}
-                        />
-                      </div>
-                    }
-                    rightContent={
-                      <div
-                        data-theme-lock="light"
-                        className="w-full h-full p-6 pt-11 bg-[#FAF9F6] text-xs text-[#18181B] overflow-y-auto"
-                      >
-                        <SafeHTML htmlContent={generatedDraftHtml} paperMode />
-                      </div>
-                    }
-                  />
+                  <div className="max-h-[280px] overflow-y-auto p-5 rounded-xl bg-[#0A0A0C] border border-[#222228] text-sm">
+                    <SafeHTML htmlContent={generatedDraftHtml} />
+                  </div>
                 </div>
               )}
             </section>
@@ -482,15 +463,15 @@ const POSTS = ({ posts }) => {
                       className="w-full px-3.5 py-2 rounded-lg bg-[#0A0A0C] border border-[#222228] text-xs font-mono text-[#F4F4F5] focus:outline-none focus:border-[#E85D3F]"
                     />
                   </div>
-                  <PixelPromptButton
-                    icon={CalendarBlank}
+                  <button
+                    type="button"
                     disabled={isScheduling}
-                    loadingLabel="Scheduling…"
-                    successLabel="Scheduled"
                     onClick={schedulePostHandler}
+                    className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#18181D] hover:bg-[#222228] border border-[#32323C] text-xs font-medium text-[#F4F4F5] whitespace-nowrap transition-colors disabled:opacity-55 disabled:cursor-not-allowed"
                   >
-                    Schedule Release
-                  </PixelPromptButton>
+                    <CalendarBlank size={14} />
+                    <span>{isScheduling ? 'Scheduling…' : 'Schedule Release'}</span>
+                  </button>
                 </div>
               )}
             </section>

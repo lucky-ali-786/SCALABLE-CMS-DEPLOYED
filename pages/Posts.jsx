@@ -8,6 +8,7 @@ import {
   Heart,
   ChatCircle,
   LinkSimple,
+  Check,
   PencilSimple,
   Trash,
   BookOpenText,
@@ -17,7 +18,6 @@ import { getUser } from '../appwrite/auth.js';
 import { togglelike, getlikes, mylikes } from '../appwrite/likes.js';
 import Comment from '../src/components/Comment.jsx';
 import SafeHTML from '../src/utils/Safehtml.jsx';
-import PixelPromptButton from '../src/components/ui/PixelPromptButton.jsx';
 import CoverImage from '../src/components/ui/CoverImage.jsx';
 import ConfirmModal from '../src/components/ConfirmModal.jsx';
 import Toast from '../src/components/Toast.jsx';
@@ -46,6 +46,7 @@ export default function Post() {
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [toast, setToast] = useState(null);
 
   const isAuthor =
@@ -145,6 +146,8 @@ export default function Post() {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(url);
     }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 1600);
   };
 
   const deleteHandler = async () => {
@@ -314,16 +317,23 @@ export default function Post() {
             </div>
 
             <div className="flex items-center gap-2">
-              <PixelPromptButton
-                size="sm"
-                variant={paperMode ? 'paper' : 'dark'}
-                icon={LinkSimple}
-                loadingLabel="Copying…"
-                successLabel="Copied"
+              <button
+                type="button"
                 onClick={handleCopyLink}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
               >
-                Copy Link
-              </PixelPromptButton>
+                {copiedLink ? (
+                  <>
+                    <Check size={13} weight="bold" className="text-[#22C55E]" />
+                    <span className="text-[#22C55E]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <LinkSimple size={14} />
+                    <span>Copy Link</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </header>
@@ -393,16 +403,23 @@ export default function Post() {
           </div>
 
           <div className="flex items-center gap-3">
-            <PixelPromptButton
-              size="sm"
-              variant={paperMode ? 'paper' : 'dark'}
-              icon={LinkSimple}
-              loadingLabel="Copying…"
-              successLabel="Link Copied"
+            <button
+              type="button"
               onClick={handleCopyLink}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
             >
-              Share
-            </PixelPromptButton>
+              {copiedLink ? (
+                <>
+                  <Check size={13} weight="bold" className="text-[#22C55E]" />
+                  <span className="text-[#22C55E]">Link Copied</span>
+                </>
+              ) : (
+                <>
+                  <LinkSimple size={14} />
+                  <span>Share</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
 

@@ -15,7 +15,6 @@ import { getCurrentUser } from '../appwrite/auth.js';
 import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
 import Card from '../src/components/Card.jsx';
 import Logoutbtn from '../src/components/Logoutbtn.jsx';
-import PixelPromptButton from '../src/components/ui/PixelPromptButton.jsx';
 import { FeedRowSkeleton } from '../src/components/ui/Skeleton.jsx';
 import { formatEditorialDate } from '../src/utils/editorialUtils.js';
 
@@ -95,15 +94,15 @@ const Dashboard = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <PixelPromptButton
-              size="sm"
-              icon={ArrowsClockwise}
-              loadingLabel="Syncing…"
-              successLabel="Synced"
+            <button
+              type="button"
               onClick={loadDashboardData}
+              disabled={loadingPosts}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors disabled:opacity-55"
             >
-              Refresh
-            </PixelPromptButton>
+              <ArrowsClockwise size={14} className={loadingPosts ? 'animate-spin' : ''} />
+              <span>{loadingPosts ? 'Syncing…' : 'Refresh'}</span>
+            </button>
 
             <Link
               to="/add-post"
