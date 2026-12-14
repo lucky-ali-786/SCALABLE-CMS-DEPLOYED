@@ -1,40 +1,42 @@
-import React from 'react'
+import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
-const Button = ({
-    children,
-    type = "button",
-    bgcolor = "bg-indigo-600",
-    className = "",
-    onClick,
-    disabled = false,
-    size = "md",
-    variant = "solid"
-}) => {
-  const baseStyles = "font-semibold rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-95"
-  
-  const sizes = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-6 py-2.5 text-base",
-    lg: "px-8 py-3 text-lg",
-    xl: "px-10 py-4 text-xl"
-  }
+function Button({
+  children,
+  type = 'button',
+  variant = 'primary', // 'primary' | 'secondary' | 'ghost' | 'danger'
+  className = '',
+  disabled = false,
+  ...props
+}) {
+  const prefersReduced = useReducedMotion();
 
   const variants = {
-    solid: `${bgcolor} text-white hover:shadow-lg hover:shadow-indigo-500/50 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed`,
-    outline: `border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 disabled:opacity-50 disabled:cursor-not-allowed`,
-    ghost: `text-indigo-600 hover:bg-indigo-100 dark:text-indigo-400 dark:hover:bg-indigo-900/30 disabled:opacity-50 disabled:cursor-not-allowed`
-  }
+    primary:
+      'bg-[#E85D3F] hover:bg-[#F26D50] text-[#FFFFFF] border border-transparent',
+    secondary:
+      'bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5] border border-[#222228] hover:border-[#32323C]',
+    ghost:
+      'bg-transparent hover:bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] border border-transparent',
+    danger:
+      'bg-[#EF4444] hover:bg-[#DC2626] text-[#FFFFFF] border border-transparent',
+  };
 
   return (
-    <button 
-      className={`${baseStyles} ${sizes[size]} ${variants[variant]} ${className}`}
-      onClick={onClick} 
+    <motion.button
       type={type}
       disabled={disabled}
+      whileHover={prefersReduced || disabled ? undefined : { y: -1 }}
+      whileTap={prefersReduced || disabled ? undefined : { scale: 0.98 }}
+      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#E85D3F] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+        variants[variant] || variants.primary
+      } ${className}`}
+      {...props}
     >
       {children}
-    </button>
-  )
+    </motion.button>
+  );
 }
 
-export default Button
+export default Button;

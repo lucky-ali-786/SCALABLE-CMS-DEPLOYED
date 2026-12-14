@@ -1,253 +1,302 @@
-import React, { useState, useEffect } from 'react'
-import { myposts } from '../appwrite/config'
-import { getmycomments } from '../appwrite/comment'
-import { getCurrentUser } from '../appwrite/auth'
-import Card from '../src/components/Card'
+import React, { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import {
+  PencilSimpleLine,
+  BookOpenText,
+  ChatCircleText,
+  Heart,
+  ArrowsClockwise,
+} from '@phosphor-icons/react';
+import { myposts, getAllPosts } from '../appwrite/config.js';
+import { getmycomments } from '../appwrite/comment.js';
+import { mylikes } from '../appwrite/likes.js';
+import { getCurrentUser } from '../appwrite/auth.js';
+import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
+import Card from '../src/components/Card.jsx';
+import Logoutbtn from '../src/components/Logoutbtn.jsx';
+import PixelPromptButton from '../src/components/ui/PixelPromptButton.jsx';
+import { FeedRowSkeleton } from '../src/components/ui/Skeleton.jsx';
+import { formatEditorialDate } from '../src/utils/editorialUtils.js';
 
 const Dashboard = () => {
-  const [posts, setPosts] = useState([])
-  const [comments, setComments] = useState([])
-  const [currentUser, setCurrentUser] = useState(null)
-  const [loadingPosts, setLoadingPosts] = useState(true)
-  const [loadingComments, setLoadingComments] = useState(true)
-  const [loadingUser, setLoadingUser] = useState(true)
-  const [errorPosts, setErrorPosts] = useState(null)
-  const [errorComments, setErrorComments] = useState(null)
+  const outletContext = useOutletContext() || {};
+  const reduxUser = useSelector((state) => state.auth?.userData);
+
+  const [posts, setPosts] = useState([]);
+  const [allPosts, setAllPosts] = useState([]);
+  const [likedPostIds, setLikedPostIds] = useState([]);
+  const [comments, setComments] = useState([]);
+  const [currentUser, setCurrentUser] = useState(reduxUser || null);
+  const [activeTab, setActiveTab] = useState('published'); // 'published' | 'drafts' | 'liked' | 'comments'
+  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [loadingComments, setLoadingComments] = useState(true);
+
+  const loadDashboardData = async () => {
+    setLoadingPosts(true);
+    setLoadingComments(true);
+    try {
+      const [userRes, myPostsRes, allPostsRes, commentsRes, likesRes] = await Promise.all([
+        getCurrentUser().catch(() => ({ success: false })),
+        myposts().catch(() => ({ success: false })),
+        getAllPosts().catch(() => ({ success: false })),
+        getmycomments().catch(() => ({ success: false })),
+        mylikes().catch(() => ({ success: false })),
+      ]);
+
+      if (userRes.success && userRes.data) setCurrentUser(userRes.data);
+      setPosts(myPostsRes.success && Array.isArray(myPostsRes.data) ? myPostsRes.data : []);
+      setAllPosts(allPostsRes.success && Array.isArray(allPostsRes.data) ? allPostsRes.data : []);
+      setComments(
+        commentsRes.success && Array.isArray(commentsRes.data?.data) ? commentsRes.data.data : []
+      );
+      if (likesRes.success && Array.isArray(likesRes.data?.data)) {
+        setLikedPostIds(likesRes.data.data.map((item) => item.postId).filter(Boolean));
+      } else {
+        setLikedPostIds([]);
+      }
+    } finally {
+      setLoadingPosts(false);
+      setLoadingComments(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchCurrentUser = async () => {
-      try {
-        setLoadingUser(true)
-        const res = await getCurrentUser()
-        if (res.success) {
-          setCurrentUser(res.data)
-        }
-      } catch (err) {
-        console.log(err)
-      } finally {
-        setLoadingUser(false)
-      }
-    }
-    fetchCurrentUser()
-  }, [])
+    loadDashboardData();
+  }, []);
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        setLoadingPosts(true)
-        const res = await myposts()
-        if (res.success) {
-          setPosts(res.data || [])
-        } else {
-          setErrorPosts(res.message)
-        }
-      } catch (err) {
-        setErrorPosts('Failed to fetch posts')
-        console.log(err)
-      } finally {
-        setLoadingPosts(false)
-      }
-    }
-    fetchPosts()
-  }, [])
-  useEffect(() => {
-    const fetchComments = async () => {
-      try {
-        setLoadingComments(true)
-        const res = await getmycomments()
-        console.log(res);
-        if (res.success) {
-          setComments(res.data.data || [])
-        } else {
-          setErrorComments(res.message)
-        }
-      } catch (err) {
-        setErrorComments('Failed to fetch comments')
-        console.log(err)
-      } finally {
-        setLoadingComments(false)
-      }
-    }
-    fetchComments()
-  }, [])
+  const user = currentUser || reduxUser || { name: 'Independent Writer', email: '' };
+  const initials = (user.name || 'W')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const publishedStories = posts.filter((p) => p.status !== 'inactive');
+  const draftStories = posts.filter((p) => p.status === 'inactive');
+  const likedStories = allPosts.filter((s) => likedPostIds.includes(s._id));
+  const totalLikes = posts.reduce((acc, p) => acc + (Number(p.likes) || 0), 0);
+
+  const tabs = [
+    { id: 'published', label: 'Published', count: publishedStories.length },
+    { id: 'drafts', label: 'Drafts', count: draftStories.length },
+    { id: 'liked', label: 'Liked', count: likedStories.length },
+    { id: 'comments', label: 'Responses', count: comments.length },
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Header with Modern Profile Section */}
-        <div className="mb-16">
-          {/* Profile Background */}
-          <div className="relative">
-            {/* Decorative gradient background */}
-            <div className="h-32 bg-gradient-to-r from-purple-600 via-pink-500 to-cyan-400 rounded-t-3xl"></div>
-            
-            {/* Profile Card */}
-            <div className="bg-white dark:bg-gray-800 rounded-b-3xl shadow-xl p-8 relative">
-              {/* Avatar positioned over the background */}
-              <div className="flex flex-col items-center -mt-20 mb-6">
-                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-purple-600 via-pink-500 to-cyan-400 p-0.5 shadow-2xl">
-                  <div className="w-full h-full rounded-full bg-white dark:bg-gray-800 flex items-center justify-center">
-                    <span className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-cyan-400">
-                      {currentUser?.name?.charAt(0).toUpperCase() || 'U'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+    <WorkspaceShell stories={allPosts} onOpenPalette={outletContext.openPalette}>
+      {/* Clean Banner-Free Editorial Profile Header */}
+      <header className="px-5 sm:px-7 pt-10 pb-8 border-b border-[#222228]">
+        <div className="flex items-start justify-between gap-4 mb-6">
+          <div className="w-16 h-16 rounded-full bg-[#121216] border border-[#32323C] flex items-center justify-center font-serif-display text-2xl text-[#F4F4F5]">
+            {initials}
+          </div>
 
-              {/* User Info */}
-              <div className="text-center">
-                <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-                  {currentUser?.name || 'User'}
-                </h1>
-                <p className="text-gray-600 dark:text-gray-400 mb-4">
-                  {currentUser?.email || 'email@example.com'}
-                </p>
-                <div className="flex items-center justify-center gap-2">
-                  <span className="w-3 h-3 bg-green-400 rounded-full"></span>
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Active Now</span>
-                </div>
-              </div>
-            </div>
+          <div className="flex items-center gap-2">
+            <PixelPromptButton
+              size="sm"
+              icon={ArrowsClockwise}
+              loadingLabel="Syncing…"
+              successLabel="Synced"
+              onClick={loadDashboardData}
+            >
+              Refresh
+            </PixelPromptButton>
+
+            <Link
+              to="/add-post"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] transition-colors"
+            >
+              <PencilSimpleLine size={15} />
+              <span>New Story</span>
+            </Link>
+            <Logoutbtn compact />
           </div>
         </div>
 
-        {/* My Posts Section */}
-        <div className="mb-16">
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-r from-purple-600 to-pink-500 rounded-lg text-white text-xl">
-                📝
-              </div>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-                My Posts
-              </h2>
-            </div>
-            <div className="h-1 w-32 bg-gradient-to-r from-purple-600 to-pink-500 rounded-full"></div>
-          </div>
+        <h1 className="font-serif-display text-3xl sm:text-4xl text-[#F4F4F5] mb-2">
+          {user.name || 'Independent Writer'}
+        </h1>
 
-          {loadingPosts && (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-            </div>
-          )}
-
-          {errorPosts && !loadingPosts && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <p className="text-red-600 dark:text-red-400">
-                {errorPosts}
-              </p>
-            </div>
-          )}
-
-          {!loadingPosts && posts.length === 0 && !errorPosts && (
-            <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
-              <svg className="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <p className="text-gray-500 dark:text-gray-400">
-                You haven't created any posts yet
-              </p>
-            </div>
-          )}
-
-          {!loadingPosts && posts.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {posts.map((post) => (
-                <Card
-                  key={post._id}
-                  _id={post._id}
-                  title={post.title}
-                  featuredImage={post.featuredImage}
-                  likes={post.likes || 0}
-                  userId={post.userId}
-                />
-              ))}
-            </div>
+        {/* Monospace stats */}
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#71717A] tabular-nums">
+          <span className="text-[#F4F4F5]">
+            {publishedStories.length} {publishedStories.length === 1 ? 'Story' : 'Stories'}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {totalLikes} {totalLikes === 1 ? 'Like' : 'Likes'}
+          </span>
+          {user.email && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{user.email}</span>
+            </>
           )}
         </div>
+      </header>
 
-        {/* My Comments Section */}
-        <div>
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-r from-cyan-400 to-purple-600 rounded-lg text-white text-xl">
-                💬
-              </div>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
-                My Comments
-              </h2>
-            </div>
-            <div className="h-1 w-32 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full"></div>
-          </div>
-
-          {loadingComments && (
-            <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400"></div>
-            </div>
-          )}
-
-          {errorComments && !loadingComments && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-              <p className="text-red-600 dark:text-red-400">
-                {errorComments}
-              </p>
-            </div>
-          )}
-
-          {!loadingComments && comments.length === 0 && !errorComments && (
-            <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
-              <svg className="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-              </svg>
-              <p className="text-gray-500 dark:text-gray-400">
-                You haven't made any comments yet
-              </p>
-            </div>
-          )}
-
-          {!loadingComments && comments.length > 0 && (
-            <div className="space-y-4">
-              {comments.map((comment, index) => (
-                <div
-                  key={comment._id || index}
-                  className="group relative bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300 border border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-500"
-                >
-                  {/* Glow effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-600/10 via-pink-500/10 to-cyan-400/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-                  
-                  {/* Comment content */}
-                  <div className="flex gap-4">
-                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold">
-                      {comment.userDetails?.[0]?.name?.charAt(0).toUpperCase() || 'C'}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                           {comment.userDetails?.[0]?.name || 'Anonymous'}
-                        </p>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString() : ''}
-                        </span>
-                      </div>
-                      <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed break-words">
-                        {comment.content || comment.text || comment.comment || ''}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                        Post Title: {comment.postDetails?.[0]?.title || 'Unknown'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Post indicator */}
-                  
-                </div>
-              ))}
-            </div>
-          )}
+      {/* Underlined Editorial Tabs */}
+      <div className="px-5 sm:px-7 border-b border-[#222228]">
+        <div role="tablist" aria-label="Profile sections" className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative py-3.5 text-sm font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                  active ? 'text-[#F4F4F5]' : 'text-[#71717A] hover:text-[#A1A1AA]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="font-mono text-[11px] tabular-nums text-[#71717A]">
+                  {tab.count}
+                </span>
+                {active && <span className="absolute bottom-0 inset-x-0 h-[2px] bg-[#E85D3F]" />}
+              </button>
+            );
+          })}
         </div>
       </div>
-    </div>
-  )
-}
 
-export default Dashboard
+      {/* Tab Content */}
+      <div className="px-5 sm:px-7 pb-16">
+        {activeTab === 'published' && (
+          loadingPosts ? (
+            <div>
+              <FeedRowSkeleton />
+              <FeedRowSkeleton />
+            </div>
+          ) : publishedStories.length > 0 ? (
+            <div>
+              {publishedStories.map((post) => (
+                <Card key={post._id} {...post} authorName={post.authorName || user.name} />
+              ))}
+            </div>
+          ) : (
+            <div className="py-16 text-center max-w-sm mx-auto">
+              <div className="w-11 h-11 rounded-xl bg-[#121216] border border-[#222228] flex items-center justify-center text-[#71717A] mx-auto mb-4">
+                <BookOpenText size={20} />
+              </div>
+              <h2 className="font-serif-display text-2xl text-[#F4F4F5] mb-2">
+                No published stories yet
+              </h2>
+              <p className="text-sm text-[#A1A1AA] mb-6">
+                Open the studio to write your first essay and share it with readers.
+              </p>
+              <Link
+                to="/add-post"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E85D3F] hover:bg-[#F26D50] text-sm font-medium text-[#FFFFFF] transition-colors"
+              >
+                <PencilSimpleLine size={15} />
+                <span>Start Writing</span>
+              </Link>
+            </div>
+          )
+        )}
+
+        {activeTab === 'drafts' && (
+          draftStories.length > 0 ? (
+            <div>
+              {draftStories.map((post) => (
+                <div key={post._id} className="py-6 border-b border-[#222228] flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <span className="font-mono text-[11px] text-[#F59E0B]">Draft</span>
+                    <h3 className="font-serif-display text-xl text-[#F4F4F5] truncate mt-0.5">
+                      {post.title}
+                    </h3>
+                    <p className="font-mono text-xs text-[#71717A] mt-1 tabular-nums">
+                      Updated {formatEditorialDate(post.createdAt)}
+                    </p>
+                  </div>
+                  <Link
+                    to={`/edit-post/${post._id}`}
+                    className="px-3.5 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] whitespace-nowrap"
+                  >
+                    Continue Editing
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-16 text-center max-w-sm mx-auto">
+              <p className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">No drafts in progress</p>
+              <p className="text-sm text-[#71717A]">
+                Save any story with Draft Only visibility in the studio to polish it privately before release.
+              </p>
+            </div>
+          )
+        )}
+
+        {activeTab === 'liked' && (
+          loadingPosts ? (
+            <div>
+              <FeedRowSkeleton />
+              <FeedRowSkeleton />
+            </div>
+          ) : likedStories.length > 0 ? (
+            <div>
+              {likedStories.map((story) => (
+                <Card key={story._id} {...story} />
+              ))}
+            </div>
+          ) : (
+            <div className="py-16 text-center max-w-sm mx-auto">
+              <div className="w-11 h-11 rounded-xl bg-[#121216] border border-[#222228] flex items-center justify-center text-[#71717A] mx-auto mb-4">
+                <Heart size={20} />
+              </div>
+              <h2 className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">
+                No liked stories yet
+              </h2>
+              <p className="text-sm text-[#71717A]">
+                Stories you like across Nexus will be collected here.
+              </p>
+            </div>
+          )
+        )}
+
+        {activeTab === 'comments' && (
+          loadingComments ? (
+            <div className="py-8">
+              <FeedRowSkeleton />
+            </div>
+          ) : comments.length > 0 ? (
+            <div className="divide-y divide-[#222228]">
+              {comments.map((comment, idx) => (
+                <div key={comment._id || idx} className="py-5">
+                  <div className="flex items-center justify-between text-xs font-mono text-[#71717A] mb-2 tabular-nums">
+                    <span>On {comment.postDetails?.[0]?.title || 'Story'}</span>
+                    <span>{formatEditorialDate(comment.createdAt)}</span>
+                  </div>
+                  <p className="text-sm text-[#D4D4D8] leading-relaxed">
+                    {comment.content || comment.text || comment.comment || ''}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-16 text-center max-w-sm mx-auto">
+              <div className="w-11 h-11 rounded-xl bg-[#121216] border border-[#222228] flex items-center justify-center text-[#71717A] mx-auto mb-4">
+                <ChatCircleText size={20} />
+              </div>
+              <h2 className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">
+                No responses yet
+              </h2>
+              <p className="text-sm text-[#71717A]">
+                Your comments on stories across Nexus will be collected here.
+              </p>
+            </div>
+          )
+        )}
+      </div>
+    </WorkspaceShell>
+  );
+};
+
+export default Dashboard;

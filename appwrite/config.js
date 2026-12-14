@@ -120,7 +120,7 @@ export const scheduledpost = async (payload) => {
       success: true,
       data: response.data.data
     }
-  } catch (error) {
+  } catch {
     return {
       success: false,
       message: "Could not schedule post",

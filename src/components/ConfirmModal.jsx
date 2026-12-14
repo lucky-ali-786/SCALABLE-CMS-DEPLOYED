@@ -1,43 +1,56 @@
 import React from 'react';
+import { Warning } from '@phosphor-icons/react';
 
-const ConfirmModal = ({ isOpen, title, message, onConfirm, onCancel, confirmText = 'Confirm', cancelText = 'Cancel', isLoading = false }) => {
+const ConfirmModal = ({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
+  isLoading = false,
+}) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl max-w-sm w-full animate-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-red-500 to-pink-500 px-6 py-4 rounded-t-xl">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
+    <div
+      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      onClick={onCancel}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#121216] border border-[#222228] rounded-2xl max-w-sm w-full overflow-hidden"
+      >
+        <div className="p-6">
+          <div className="w-10 h-10 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/25 flex items-center justify-center text-[#EF4444] mb-4">
+            <Warning size={20} weight="regular" />
+          </div>
+          <h2 id="confirm-modal-title" className="font-serif-display text-xl text-[#F4F4F5] mb-2">
             {title}
           </h2>
+          <p className="text-sm text-[#A1A1AA] leading-relaxed">{message}</p>
         </div>
 
-        {/* Body */}
-        <div className="px-6 py-6">
-          <p className="text-gray-700 dark:text-gray-300 text-center">
-            {message}
-          </p>
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-gray-200 dark:border-gray-700 px-6 py-4 flex gap-3 justify-end">
+        <div className="border-t border-[#222228] px-6 py-4 flex items-center justify-end gap-2.5 bg-[#0A0A0C]/60">
           <button
+            type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg border border-[#222228] hover:border-[#32323C] text-sm font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors disabled:opacity-50"
           >
             {cancelText}
           </button>
           <button
+            type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg bg-gradient-to-r from-red-500 to-pink-500 text-white font-medium hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+            className="px-4 py-2 rounded-lg bg-[#EF4444] hover:bg-[#DC2626] text-sm font-medium text-white transition-colors disabled:opacity-50"
           >
-            {isLoading ? 'Deleting...' : confirmText}
+            {isLoading ? 'Please wait…' : confirmText}
           </button>
         </div>
       </div>

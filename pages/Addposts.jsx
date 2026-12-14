@@ -1,13 +1,8 @@
-import React from 'react'
-import POSTS from '../src/components/POSTS'
-import Container from '../src/components/container/Container'
-const Addposts = () => {
-  return (
-    <div className='py-8'>
-        <Container><POSTS/></Container>
-       
-    </div>
-  )
-}
+import React from 'react';
+import POSTS from '../src/components/POSTS.jsx';
 
-export default Addposts
+const Addposts = () => {
+  return <POSTS />;
+};
+
+export default Addposts;

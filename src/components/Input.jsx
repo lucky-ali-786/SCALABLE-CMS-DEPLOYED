@@ -1,46 +1,46 @@
-import React from 'react'
-import { useId } from 'react'
+import React, { useId } from 'react';
+import { WarningCircle } from '@phosphor-icons/react';
 
-const Input = React.forwardRef(
-    function Input({
-        label,
-        className = "",
-        placeholder,
-        type = "text",
-        error,
-        ...props
-    }, ref) {
-        const id = useId();
-        
-        return (
-            <div className="w-full">
-                {label && (
-                    <label 
-                        htmlFor={id}
-                        className="block text-sm font-semibold text-gray-900 dark:text-white mb-2"
-                    >
-                        {label}
-                    </label>
-                )}
-                <input 
-                    type={type} 
-                    className={`w-full px-4 py-2.5 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:focus:ring-orange-400 focus:border-transparent transition-all duration-300 shadow-sm hover:shadow-md ${error ? 'border-red-500 dark:border-red-500 focus:ring-red-500' : ''} ${className}`}
-                    ref={ref} 
-                    {...props} 
-                    placeholder={placeholder} 
-                    id={id}
-                />
-                {error && (
-                    <p className="mt-1.5 text-sm text-red-500 dark:text-red-400 font-medium flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M18.101 12.93a.75.75 0 00-1.025-1.09l-3.857 3.143-1.993-1.679a.75.75 0 10-1.06 1.061l2.378 2.004a.75.75 0 001.025-.073l4.532-3.266z" clipRule="evenodd" />
-                        </svg>
-                        {error}
-                    </p>
-                )}
-            </div>
-        )
-    }
-)
+const Input = React.forwardRef(function Input(
+  { label, className = '', placeholder, type = 'text', error, helperText, ...props },
+  ref
+) {
+  const id = useId();
 
-export default Input
+  return (
+    <div className="w-full">
+      {label && (
+        <label
+          htmlFor={id}
+          className="block text-xs font-medium text-[#A1A1AA] mb-1.5"
+        >
+          {label}
+        </label>
+      )}
+      <input
+        id={id}
+        ref={ref}
+        type={type}
+        placeholder={placeholder}
+        aria-invalid={error ? 'true' : 'false'}
+        className={`w-full px-3.5 py-2.5 bg-[#0A0A0C] border rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] transition-colors duration-150 focus:outline-none focus:border-[#E85D3F] ${
+          error
+            ? 'border-[#EF4444] focus:border-[#EF4444]'
+            : 'border-[#222228] hover:border-[#32323C]'
+        } ${className}`}
+        {...props}
+      />
+      {error && (
+        <p className="mt-1.5 text-xs text-[#EF4444] flex items-center gap-1.5" role="alert">
+          <WarningCircle size={14} weight="fill" className="shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+      {!error && helperText && (
+        <p className="mt-1.5 text-xs text-[#71717A]">{helperText}</p>
+      )}
+    </div>
+  );
+});
+
+export default Input;

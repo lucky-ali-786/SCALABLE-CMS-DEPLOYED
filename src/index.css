@@ -1,5 +1,362 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root,
+  html[data-theme="dark"] {
+    --nx-canvas: #0A0A0C;
+    --nx-surface: #121216;
+    --nx-surface-hover: #18181D;
+    --nx-border: #222228;
+    --nx-border-strong: #32323C;
+    --nx-ink: #F4F4F5;
+    --nx-ink-secondary: #A1A1AA;
+    --nx-ink-body: #D4D4D8;
+    --nx-ink-muted: #71717A;
+    --nx-accent: #E85D3F;
+    --nx-nav-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    --nx-watermark: rgba(244, 244, 245, 0.045);
+  }
+
+  html[data-theme="light"] {
+    --nx-canvas: #FAF9F6;
+    --nx-surface: #FFFFFF;
+    --nx-surface-hover: #F2F0EA;
+    --nx-border: #E4E2DC;
+    --nx-border-strong: #CFCBC2;
+    --nx-ink: #18181B;
+    --nx-ink-secondary: #52525B;
+    --nx-ink-body: #27272A;
+    --nx-ink-muted: #71717A;
+    --nx-accent: #E85D3F;
+    --nx-nav-shadow: 0 12px 32px -12px rgba(24, 24, 27, 0.14), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+    --nx-watermark: rgba(24, 24, 27, 0.055);
+  }
+
+  html {
+    background-color: var(--nx-canvas);
+    color: var(--nx-ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--nx-canvas);
+    color: var(--nx-ink);
+    overflow-x: hidden;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #E85D3F;
+    outline-offset: 2px;
+  }
+}
+
+/* =====================================================================
+   WHOLE-APP LIGHT THEME MAPPING
+   When html[data-theme="light"] is active (e.g., via CompareSlider shift
+   or Theme Toggle), remap editorial dark surface/border/ink utilities
+   cleanly across the entire application while excluding theme-locked
+   preview panes ([data-theme-lock]).
+   ===================================================================== */
+html[data-theme="light"] .bg-\[\#0A0A0C\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: #FAF9F6;
+}
+html[data-theme="light"] .bg-\[\#0A0A0C\]\/90:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
+html[data-theme="light"] .bg-\[\#0A0A0C\]\/92:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
+html[data-theme="light"] .bg-\[\#0A0A0C\]\/95:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: rgba(250, 249, 246, 0.92);
+}
+html[data-theme="light"] .bg-\[\#121216\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: #FFFFFF;
+}
+html[data-theme="light"] .bg-\[\#121216\]\/90:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
+html[data-theme="light"] .bg-\[\#121216\]\/85:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .bg-\[\#18181D\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: #F2F0EA;
+}
+html[data-theme="light"] .hover\:bg-\[\#18181D\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
+html[data-theme="light"] .hover\:bg-\[\#121216\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
+html[data-theme="light"] .hover\:bg-\[\#121216\]\/70:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: #EFECE5;
+}
+html[data-theme="light"] .border-\[\#222228\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  border-color: #E4E2DC;
+}
+html[data-theme="light"] .divide-\[\#222228\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E4E2DC;
+}
+html[data-theme="light"] .border-\[\#32323C\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *),
+html[data-theme="light"] .hover\:border-\[\#32323C\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  border-color: #CFCBC2;
+}
+html[data-theme="light"] .text-\[\#F4F4F5\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  color: #18181B;
+}
+html[data-theme="light"] .hover\:text-\[\#F4F4F5\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  color: #18181B;
+}
+html[data-theme="light"] .text-\[\#D4D4D8\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  color: #27272A;
+}
+html[data-theme="light"] .text-\[\#A1A1AA\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  color: #52525B;
+}
+html[data-theme="light"] .hover\:text-\[\#A1A1AA\]:hover:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  color: #27272A;
+}
+html[data-theme="light"] .bg-\[\#F4F4F5\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  background-color: #18181B;
+}
+html[data-theme="light"] .border-\[\#F4F4F5\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  border-color: #18181B;
+}
+html[data-theme="light"] .text-\[\#0A0A0C\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
+  color: #FAF9F6;
+}
+html[data-theme="light"] .bg-\[\#E85D3F\] .text-\[\#F4F4F5\],
+html[data-theme="light"] .bg-\[\#E85D3F\].text-\[\#F4F4F5\],
+html[data-theme="light"] .bg-\[\#EF4444\].text-\[\#F4F4F5\] {
+  color: #FFFFFF;
+}
+
+.font-serif-display {
+  font-family: "Newsreader", Georgia, serif;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Editorial article prose styling for Dark Obsidian and Warm Paper modes */
+.nexus-prose {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  color: #D4D4D8;
+}
+
+.nexus-prose.paper-mode,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) {
+  color: #27272A;
+}
+
+.nexus-prose h1,
+.nexus-prose h2,
+.nexus-prose h3,
+.nexus-prose h4 {
+  font-family: "Newsreader", Georgia, serif;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-weight: 500;
+  margin-top: 2.25rem;
+  margin-bottom: 0.9rem;
+  color: #F4F4F5;
+}
+
+.nexus-prose.paper-mode h1,
+.nexus-prose.paper-mode h2,
+.nexus-prose.paper-mode h3,
+.nexus-prose.paper-mode h4,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) h1,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) h2,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) h3,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) h4 {
+  color: #18181B;
+}
+
+.nexus-prose h2 {
+  font-size: 1.75rem;
+}
+
+.nexus-prose h3 {
+  font-size: 1.375rem;
+}
+
+.nexus-prose p {
+  margin-bottom: 1.35rem;
+}
+
+.nexus-prose a {
+  color: #E85D3F;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(232, 93, 63, 0.45);
+  transition: text-decoration-color 150ms ease;
+}
+
+.nexus-prose a:hover {
+  text-decoration-color: #E85D3F;
+}
+
+.nexus-prose blockquote {
+  margin: 1.85rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 2px solid #E85D3F;
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: #F4F4F5;
+}
+
+.nexus-prose.paper-mode blockquote,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) blockquote {
+  color: #18181B;
+}
+
+.nexus-prose ul,
+.nexus-prose ol {
+  margin: 1.25rem 0;
+  padding-left: 1.5rem;
+}
+
+.nexus-prose ul {
+  list-style-type: disc;
+}
+
+.nexus-prose ol {
+  list-style-type: decimal;
+}
+
+.nexus-prose li {
+  margin-bottom: 0.5rem;
+}
+
+.nexus-prose code:not(pre code) {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85em;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  background-color: #18181D;
+  border: 1px solid #222228;
+  color: #F4F4F5;
+}
+
+.nexus-prose.paper-mode code:not(pre code),
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) code:not(pre code) {
+  background-color: #F2F0EA;
+  border-color: #E4E2DC;
+  color: #18181B;
+}
+
+.nexus-prose pre {
+  margin: 1.75rem 0;
+  padding: 1.15rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: #121216;
+  border: 1px solid #222228;
+  overflow-x: auto;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #E4E4E7;
+}
+
+.nexus-prose img {
+  border-radius: 0.75rem;
+  margin: 1.75rem 0;
+  width: 100%;
+  height: auto;
+  border: 1px solid #222228;
+}
+
+.nexus-prose.paper-mode img,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) img {
+  border-color: #E4E2DC;
+}
+
+.nexus-prose hr {
+  border: 0;
+  border-top: 1px solid #222228;
+  margin: 2.25rem 0;
+}
+
+.nexus-prose.paper-mode hr,
+html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) hr {
+  border-top-color: #E4E2DC;
+}
+
+/* Infinite Testimonials Marquee Grid Keyframes */
+@keyframes nexus-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes nexus-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nexus-marquee-track-left {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: nexus-marquee-left 44s linear infinite;
+}
+
+.nexus-marquee-track-right {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: nexus-marquee-right 50s linear infinite;
+}
+
+.nexus-marquee-group:hover .nexus-marquee-track-left,
+.nexus-marquee-group:hover .nexus-marquee-track-right {
+  animation-play-state: paused;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--nx-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--nx-border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nx-border-strong);
+}
+
+/* Hide scrollbars cleanly for horizontal topic pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .nexus-marquee-track-left,
+  .nexus-marquee-track-right {
+    animation: none;
+  }
+}

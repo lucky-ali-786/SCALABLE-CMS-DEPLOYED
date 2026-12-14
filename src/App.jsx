@@ -1,57 +1,114 @@
-import { useEffect, useState } from "react";
-import "./App.css";
-import { useDispatch } from "react-redux";
-import { login, logout } from "./store/authSlice.js";
-import { getCurrentUser } from ".././appwrite/auth.js";
-import Headers from "./components/Headers.jsx";
-import Footers from "./components/Footers.jsx";
-import { Outlet } from "react-router-dom";
-function App() {
+import { useEffect, useState } from 'react';
+import './App.css';
+import { useDispatch, useSelector } from 'react-redux';
+import { Outlet, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { login, logout } from './store/authSlice.js';
+import { getCurrentUser } from '../appwrite/auth.js';
+import { getAllPosts } from '../appwrite/config.js';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import Headers from './components/Headers.jsx';
+import Footers from './components/Footers.jsx';
+import CommandPalette from './components/ui/CommandPalette.jsx';
+
+function AppShell() {
   const [loading, setLoading] = useState(true);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteStories, setPaletteStories] = useState([]);
+
   const dispatch = useDispatch();
+  const loggedIn = useSelector((state) => state.auth?.status);
+  const location = useLocation();
+
   useEffect(() => {
     getCurrentUser()
       .then((res) => {
-        if (res.success) {
+        if (res.success && res.data) {
           dispatch(login(res.data));
         } else {
           dispatch(logout());
         }
+      })
+      .catch(() => {
+        dispatch(logout());
       })
       .finally(() => {
         setLoading(false);
       });
   }, [dispatch]);
 
-  return !loading ? (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-gray-50 via-purple-50 to-blue-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-900">
-      {/* Header */}
-      <Headers />
+  // Populate Command Palette strictly from database posts
+  useEffect(() => {
+    getAllPosts()
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setPaletteStories(res.data);
+        } else {
+          setPaletteStories([]);
+        }
+      })
+      .catch(() => {
+        setPaletteStories([]);
+      });
+  }, [location.pathname]);
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full pt-20 pb-12">
-        <div className="w-full h-full">
-          <Outlet />
+  // Global Cmd+K / Ctrl+K shortcut
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const isLanding =
+    (location.pathname === '/' && !loggedIn && !location.search.includes('view=feed')) ||
+    location.pathname === '/about';
+  const isAuthPage = ['/login', '/signup', '/verify-otp', '/googlelogin'].includes(
+    location.pathname
+  );
+  const showPublicChrome = isLanding || isAuthPage;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0A0A0C] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-6 h-6 rounded-full border-2 border-[#222228] border-t-[#E85D3F] animate-spin" />
+          <span className="font-mono text-xs text-[#71717A]">Loading Nexus…</span>
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-[#F4F4F5] transition-colors duration-200">
+      {showPublicChrome && <Headers />}
+
+      <main className="flex-1 w-full">
+        <Outlet context={{ openPalette: () => setPaletteOpen(true) }} />
       </main>
 
-      {/* Footer */}
-      <Footers />
+      {isLanding && <Footers />}
+
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        stories={paletteStories}
+      />
     </div>
-  ) : (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-purple-50 to-blue-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-900">
-      {/* Loading Spinner */}
-      <div className="flex flex-col items-center gap-4">
-        <div className="relative w-16 h-16">
-          <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full animate-spin"></div>
-          <div className="absolute inset-1 bg-white dark:bg-gray-950 rounded-full"></div>
-          <div className="absolute inset-3 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full opacity-75 animate-pulse"></div>
-        </div>
-        <p className="text-gray-600 dark:text-gray-400 font-medium animate-pulse">
-          Loading...
-        </p>
-      </div>
-    </div>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <AppShell />
+      </MotionConfig>
+    </ThemeProvider>
   );
 }
 

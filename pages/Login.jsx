@@ -1,11 +1,6 @@
-import React from 'react'
-import {Login as Logn} from '../src/components/Login.jsx'
-const Login = () => {
-  return (
-    <div className='py-8'>
-      <Logn/>
-    </div>
-  )
-}
+import React from 'react';
+import { Login as LoginView } from '../src/components/Login.jsx';
 
-export default Login
+const Login = () => <LoginView />;
+
+export default Login;
