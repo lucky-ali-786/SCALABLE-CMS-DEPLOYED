@@ -94,12 +94,12 @@ const Login = () => {
         dispatch(loginAction(me.data));
         navigate('/');
       } else {
-        setError('Unable to load your profile. Please try again.');
+        setError(me.message || 'Unable to load your profile. Please try again.');
         resetTurnstile();
         setIsLoading(false);
       }
-    } catch {
-      setError('Could not connect to the authentication server. Please try again.');
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || 'Login failed');
       resetTurnstile();
       setIsLoading(false);
     }

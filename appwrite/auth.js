@@ -12,7 +12,7 @@ export const registerUser = async (payload) => {
   } catch (err) {
     return {
       success: false,
-      message: err.response?.data?.message || "Registration failed",
+      message: err?.response?.data?.message || err?.message || "Registration failed",
     };
   }
 };
@@ -27,7 +27,7 @@ export const sendotp = async (payload) => {
   } catch (error) {
     return {
       success: false,
-      message: error.response?.data?.message || "Failed to send OTP",
+      message: error?.response?.data?.message || error?.message || "Failed to send OTP",
     };
   }
 }
@@ -42,7 +42,7 @@ export const loginUser = async (payload) => {
   } catch (err) {
     return {
       success: false,
-      message: err.response?.data?.message || "Login failed",
+      message: err?.response?.data?.message || err?.message || "Login failed",
     };
   }
 };

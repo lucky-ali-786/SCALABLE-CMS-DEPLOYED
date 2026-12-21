@@ -92,8 +92,8 @@ const Signup = () => {
       sessionStorage.setItem('pendingSignupEmail', trimmedEmail);
       setIsLoading(false);
       navigate('/verify-otp');
-    } catch {
-      setError('Could not send verification code. Please try again.');
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || 'Failed to send OTP');
       resetTurnstile();
       setIsLoading(false);
     }
