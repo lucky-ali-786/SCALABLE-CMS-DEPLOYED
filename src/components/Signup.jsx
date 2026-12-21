@@ -27,6 +27,7 @@ const Signup = () => {
   } = useForm();
   const navigate = useNavigate();
   const turnstileRef = useRef();
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
@@ -152,20 +153,32 @@ const Signup = () => {
             />
 
             <div className="flex justify-center pt-1 max-w-full overflow-hidden">
-              <div className="max-[380px]:scale-[0.9] max-[380px]:origin-center">
-                <Turnstile
-                  key={theme}
-                  ref={turnstileRef}
-                  siteKey="0x4AAAAAAC6V-Oo7L_S5siey"
-                  onSuccess={(token) => setCaptchaToken(token)}
-                  onExpire={() => setCaptchaToken(null)}
-                  onError={() => {
-                    setError('Verification check failed. Please retry.');
-                    setCaptchaToken(null);
-                  }}
-                  options={{ theme: theme === 'light' ? 'light' : 'dark' }}
-                />
-              </div>
+              {turnstileSiteKey ? (
+                <div className="max-[380px]:scale-[0.9] max-[380px]:origin-center">
+                  <Turnstile
+                    key={theme}
+                    ref={turnstileRef}
+                    siteKey={turnstileSiteKey}
+                    onSuccess={(token) => setCaptchaToken(token)}
+                    onExpire={() => setCaptchaToken(null)}
+                    onError={() => {
+                      setError('Verification check failed. Please retry.');
+                      setCaptchaToken(null);
+                    }}
+                    options={{ theme: theme === 'light' ? 'light' : 'dark' }}
+                  />
+                </div>
+              ) : (
+                <div
+                  role="alert"
+                  className="w-full p-3 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 flex items-start gap-2.5"
+                >
+                  <WarningCircle size={16} weight="fill" className="text-[#EF4444] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[#EF4444] leading-relaxed">
+                    Verification check is currently unavailable. Please try again later.
+                  </p>
+                </div>
+              )}
             </div>
 
             <Button type="submit" disabled={isLoading} className="w-full h-11">
