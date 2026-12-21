@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
-import { Turnstile } from '@marsidev/react-turnstile';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import TurnstileWidget from './TurnstileWidget.jsx';
 import { WarningCircle } from '@phosphor-icons/react';
 import { loginUser, getCurrentUser } from '../../appwrite/auth.js';
 import { login as loginAction } from '../store/authSlice.js';
@@ -29,20 +29,47 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm();
-  const turnstileRef = useRef();
-  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const turnstileRef = useRef(null);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim();
   const [error, setError] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaToken, setCaptchaToken] = useState('');
 
   useEffect(() => {
-    setCaptchaToken(null);
+    setCaptchaToken('');
+    setTurnstileError('');
   }, [theme]);
+
+  const resetTurnstile = useCallback(() => {
+    setCaptchaToken('');
+    turnstileRef.current?.reset();
+  }, []);
+
+  const handleTurnstileVerify = useCallback((token) => {
+    setCaptchaToken(token);
+    setTurnstileError('');
+  }, []);
+
+  const handleTurnstileExpire = useCallback(() => {
+    setCaptchaToken('');
+  }, []);
+
+  const handleTurnstileError = useCallback((errorCode) => {
+    setCaptchaToken('');
+    const suffix = errorCode ? ` (${errorCode})` : '';
+    setTurnstileError(`Verification check failed${suffix}. Please retry.`);
+  }, []);
+
+  const handleTurnstileTimeout = useCallback(() => {
+    setCaptchaToken('');
+    setTurnstileError('Verification check timed out. Please retry.');
+  }, []);
 
   const loginHandler = async (data) => {
     setError('');
 
-    if (!captchaToken) {
+    if (!turnstileSiteKey || !captchaToken) {
       setError('Please complete the verification check before signing in.');
       return;
     }
@@ -57,8 +84,7 @@ const Login = () => {
 
       if (!result.success) {
         setError(result.message);
-        turnstileRef.current?.reset();
-        setCaptchaToken(null);
+        resetTurnstile();
         setIsLoading(false);
         return;
       }
@@ -69,12 +95,12 @@ const Login = () => {
         navigate('/');
       } else {
         setError('Unable to load your profile. Please try again.');
+        resetTurnstile();
         setIsLoading(false);
       }
     } catch {
       setError('Could not connect to the authentication server. Please try again.');
-      turnstileRef.current?.reset();
-      setCaptchaToken(null);
+      resetTurnstile();
       setIsLoading(false);
     }
   };
@@ -144,22 +170,26 @@ const Login = () => {
               error={errors.password?.message}
             />
 
-            <div className="flex justify-center pt-1 max-w-full overflow-hidden">
+            <div className="flex flex-col items-center gap-2 pt-1 max-w-full overflow-hidden">
               {turnstileSiteKey ? (
-                <div className="max-[380px]:scale-[0.9] max-[380px]:origin-center">
-                  <Turnstile
-                    key={theme}
-                    ref={turnstileRef}
-                    siteKey={turnstileSiteKey}
-                    onSuccess={(token) => setCaptchaToken(token)}
-                    onExpire={() => setCaptchaToken(null)}
-                    onError={() => {
-                      setError('Verification check failed. Please retry.');
-                      setCaptchaToken(null);
-                    }}
-                    options={{ theme: theme === 'light' ? 'light' : 'dark' }}
-                  />
-                </div>
+                <>
+                  <div className="max-[380px]:scale-[0.9] max-[380px]:origin-center">
+                    <TurnstileWidget
+                      ref={turnstileRef}
+                      siteKey={turnstileSiteKey}
+                      theme={theme}
+                      onVerify={handleTurnstileVerify}
+                      onExpire={handleTurnstileExpire}
+                      onError={handleTurnstileError}
+                      onTimeout={handleTurnstileTimeout}
+                    />
+                  </div>
+                  {turnstileError && (
+                    <p role="alert" className="text-[11px] text-[#EF4444] text-center">
+                      {turnstileError}
+                    </p>
+                  )}
+                </>
               ) : (
                 <div
                   role="alert"
@@ -173,7 +203,11 @@ const Login = () => {
               )}
             </div>
 
-            <Button type="submit" disabled={isLoading} className="w-full h-11">
+            <Button
+              type="submit"
+              disabled={isLoading || !turnstileSiteKey || !captchaToken}
+              className="w-full h-11"
+            >
               {isLoading ? 'Signing in…' : 'Sign In'}
             </Button>
           </form>
