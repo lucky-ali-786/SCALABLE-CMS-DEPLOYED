@@ -1,11 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowClockwise,
   ArrowSquareOut,
+  Check,
   ShieldCheck,
   WarningCircle,
 } from '@phosphor-icons/react';
 import { aiService } from '../../../appwrite/aiService.js';
+import {
+  getCachedFactCheck,
+  saveCachedFactCheck,
+} from '../../utils/aiCache.js';
 import PixelPromptButton from '../ui/PixelPromptButton.jsx';
 
 const VERDICT_META = {
@@ -128,17 +133,47 @@ function VerdictBadge({ verdict, labelOverride }) {
   );
 }
 
-export default function PostFactChecker({ postId, result, setResult }) {
+export default function PostFactChecker({
+  postId,
+  postUpdatedAt,
+  result,
+  setResult,
+  isRestored = false,
+}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [localResult, setLocalResult] = useState(() =>
+    result || getCachedFactCheck(postId, postUpdatedAt)
+  );
+  const [localRestored, setLocalRestored] = useState(() =>
+    Boolean(isRestored || (!result && getCachedFactCheck(postId, postUpdatedAt)))
+  );
+
+  useEffect(() => {
+    setError('');
+    if (result) {
+      setLocalResult(result);
+      setLocalRestored(Boolean(isRestored));
+      return;
+    }
+    const cached = getCachedFactCheck(postId, postUpdatedAt);
+    setLocalResult(cached);
+    setLocalRestored(Boolean(cached));
+  }, [postId, postUpdatedAt, result, isRestored]);
+
+  const activeResult = result || localResult;
+  const isVerified = Boolean(activeResult);
 
   const handleVerify = async () => {
-    if (loading || !postId) return false;
+    if (loading || !postId || isVerified) return false;
     setError('');
     setLoading(true);
     try {
       const data = await aiService.factCheckPost({ postId });
-      setResult(data);
+      saveCachedFactCheck(postId, data, postUpdatedAt);
+      setLocalResult(data);
+      setLocalRestored(false);
+      if (setResult) setResult(data);
       return true;
     } catch (err) {
       setError(err?.message || 'Could not verify claims right now.');
@@ -149,8 +184,8 @@ export default function PostFactChecker({ postId, result, setResult }) {
   };
 
   const claims = useMemo(
-    () => (Array.isArray(result?.claims) ? result.claims : []),
-    [result]
+    () => (Array.isArray(activeResult?.claims) ? activeResult.claims : []),
+    [activeResult]
   );
 
   const counts = useMemo(() => {
@@ -174,21 +209,33 @@ export default function PostFactChecker({ postId, result, setResult }) {
           Verify factual claims, dates, and technical statements in this post against live web sources.
         </p>
 
-        <PixelPromptButton
-          variant="accent"
-          size="md"
-          icon={ShieldCheck}
-          loadingLabel="Verifying sources..."
-          successLabel="Verified"
-          disabled={loading}
-          onClick={handleVerify}
-          className="w-full sm:w-auto justify-between min-w-[164px] shrink-0"
-        >
-          Verify Claims
-        </PixelPromptButton>
+        {isVerified ? (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="inline-flex items-center justify-between gap-2.5 h-10 px-4 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/30 text-[13px] font-medium text-[#22C55E] whitespace-nowrap shrink-0 min-w-[164px] w-full sm:w-auto opacity-85 cursor-not-allowed select-none"
+          >
+            <span className="leading-none tracking-[-0.01em]">Claims Verified</span>
+            <Check size={15} weight="bold" className="shrink-0" aria-hidden="true" />
+          </button>
+        ) : (
+          <PixelPromptButton
+            variant="accent"
+            size="md"
+            icon={ShieldCheck}
+            loadingLabel="Verifying sources..."
+            successLabel="Claims Verified"
+            disabled={loading}
+            onClick={handleVerify}
+            className="w-full sm:w-auto justify-between min-w-[164px] shrink-0"
+          >
+            Verify Claims
+          </PixelPromptButton>
+        )}
       </div>
 
-      {error && (
+      {error && !isVerified && (
         <div
           role="alert"
           className="p-3.5 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 flex flex-wrap items-center justify-between gap-3"
@@ -215,18 +262,23 @@ export default function PostFactChecker({ postId, result, setResult }) {
         </div>
       )}
 
-      {result && (
+      {activeResult && (
         <div className="space-y-4">
           <div className="rounded-xl bg-[#0A0A0C] border border-[#222228] p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#71717A]">
                   Overall Verdict
                 </span>
                 <VerdictBadge
-                  verdict={result.overallVerdict}
-                  labelOverride={getVerdictLabelOverride(result.overallVerdict)}
+                  verdict={activeResult.overallVerdict}
+                  labelOverride={getVerdictLabelOverride(activeResult.overallVerdict)}
                 />
+                {localRestored && (
+                  <span className="font-mono text-[11px] text-[#71717A]">
+                    Saved locally
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
@@ -245,9 +297,9 @@ export default function PostFactChecker({ postId, result, setResult }) {
               </div>
             </div>
 
-            {result.summary && (
+            {activeResult.summary && (
               <p className="text-sm text-[#D4D4D8] leading-relaxed break-words">
-                {result.summary}
+                {activeResult.summary}
               </p>
             )}
           </div>

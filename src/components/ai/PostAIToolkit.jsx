@@ -1,21 +1,99 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Sparkle } from '@phosphor-icons/react';
+import {
+  getCachedExplanation,
+  getCachedFactCheck,
+  getLastExplainerSelection,
+} from '../../utils/aiCache.js';
 import BlogExplainer from './BlogExplainer.jsx';
 import PostFactChecker from './PostFactChecker.jsx';
 
-export default function PostAIToolkit({ postId }) {
+export default function PostAIToolkit({ postId, postUpdatedAt }) {
   const [activeTab, setActiveTab] = useState('explainer');
   const [language, setLanguage] = useState('English');
   const [depthId, setDepthId] = useState('low');
   const [explainResult, setExplainResult] = useState(null);
+  const [explainFromCache, setExplainFromCache] = useState(false);
   const [factCheckResult, setFactCheckResult] = useState(null);
+  const [factCheckFromCache, setFactCheckFromCache] = useState(false);
 
   useEffect(() => {
-    setExplainResult(null);
-    setFactCheckResult(null);
-  }, [postId]);
+    if (!postId) {
+      setExplainResult(null);
+      setExplainFromCache(false);
+      setFactCheckResult(null);
+      setFactCheckFromCache(false);
+      return;
+    }
+
+    const cachedFactCheck = getCachedFactCheck(postId, postUpdatedAt);
+    setFactCheckResult(cachedFactCheck);
+    setFactCheckFromCache(Boolean(cachedFactCheck));
+
+    const last = getLastExplainerSelection(postId);
+    if (last?.language && last?.depth) {
+      const cachedLast = getCachedExplanation(
+        postId,
+        last.language,
+        last.depth,
+        postUpdatedAt
+      );
+      if (cachedLast) {
+        setLanguage(last.language);
+        setDepthId(last.depth);
+        setExplainResult(cachedLast);
+        setExplainFromCache(true);
+        return;
+      }
+    }
+
+    const cachedDefault = getCachedExplanation(
+      postId,
+      'English',
+      'low',
+      postUpdatedAt
+    );
+    setLanguage('English');
+    setDepthId('low');
+    setExplainResult(cachedDefault);
+    setExplainFromCache(Boolean(cachedDefault));
+  }, [postId, postUpdatedAt]);
 
   if (!postId) return null;
+
+  const handleLanguageChange = (nextLanguage) => {
+    setLanguage(nextLanguage);
+    const cached = getCachedExplanation(
+      postId,
+      nextLanguage,
+      depthId,
+      postUpdatedAt
+    );
+    setExplainResult(cached);
+    setExplainFromCache(Boolean(cached));
+  };
+
+  const handleDepthChange = (nextDepthId) => {
+    setDepthId(nextDepthId);
+    const cached = getCachedExplanation(
+      postId,
+      language,
+      nextDepthId,
+      postUpdatedAt
+    );
+    setExplainResult(cached);
+    setExplainFromCache(Boolean(cached));
+  };
+
+  const handleExplainResultChange = (nextData) => {
+    setExplainResult(nextData);
+    setExplainFromCache(false);
+  };
+
+  const handleFactCheckResultChange = (nextData) => {
+    setFactCheckResult(nextData);
+    setFactCheckFromCache(false);
+  };
 
   const tabs = [
     { id: 'explainer', label: 'AI Explainer', icon: Sparkle },
@@ -77,12 +155,14 @@ export default function PostAIToolkit({ postId }) {
         >
           <BlogExplainer
             postId={postId}
+            postUpdatedAt={postUpdatedAt}
             result={explainResult}
-            setResult={setExplainResult}
+            setResult={handleExplainResultChange}
+            isRestored={explainFromCache}
             language={language}
-            setLanguage={setLanguage}
+            setLanguage={handleLanguageChange}
             depthId={depthId}
-            setDepthId={setDepthId}
+            setDepthId={handleDepthChange}
           />
         </div>
 
@@ -94,8 +174,10 @@ export default function PostAIToolkit({ postId }) {
         >
           <PostFactChecker
             postId={postId}
+            postUpdatedAt={postUpdatedAt}
             result={factCheckResult}
-            setResult={setFactCheckResult}
+            setResult={handleFactCheckResultChange}
+            isRestored={factCheckFromCache}
           />
         </div>
       </div>

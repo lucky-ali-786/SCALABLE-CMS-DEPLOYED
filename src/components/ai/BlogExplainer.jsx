@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowClockwise,
   CaretDown,
@@ -9,6 +9,10 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import { aiService } from '../../../appwrite/aiService.js';
+import {
+  getCachedExplanation,
+  saveCachedExplanation,
+} from '../../utils/aiCache.js';
 import { copyTextSafely } from '../../utils/editorialUtils.js';
 import PixelPromptButton from '../ui/PixelPromptButton.jsx';
 import DepthPreviewSlider from './DepthPreviewSlider.jsx';
@@ -33,8 +37,10 @@ const LANGUAGES = [
 
 export default function BlogExplainer({
   postId,
+  postUpdatedAt,
   result,
   setResult,
+  isRestored = false,
   language,
   setLanguage,
   depthId,
@@ -47,8 +53,31 @@ export default function BlogExplainer({
   const selectedDepth =
     DEPTH_LEVELS.find((item) => item.id === depthId) || DEPTH_LEVELS[0];
 
+  useEffect(() => {
+    setError('');
+  }, [postId, language, depthId]);
+
+  const cachedForCurrent = getCachedExplanation(
+    postId,
+    language,
+    selectedDepth.id,
+    postUpdatedAt
+  );
+  const activeResult = result || cachedForCurrent;
+  const isCurrentCached = Boolean(
+    cachedForCurrent ||
+      (result &&
+        String(result.language || '').trim().toLowerCase() ===
+          String(language).trim().toLowerCase() &&
+        String(result.depth || '').trim().toLowerCase() ===
+          String(selectedDepth.id).trim().toLowerCase())
+  );
+  const showSavedLocally = Boolean(
+    activeResult && (isRestored || (!result && cachedForCurrent))
+  );
+
   const handleExplain = async () => {
-    if (loading || !postId) return false;
+    if (loading || !postId || isCurrentCached) return false;
     setError('');
     setLoading(true);
     try {
@@ -58,6 +87,7 @@ export default function BlogExplainer({
         depth: selectedDepth.id,
         model: selectedDepth.model,
       });
+      saveCachedExplanation(postId, language, selectedDepth.id, data, postUpdatedAt);
       setResult(data);
       return true;
     } catch (err) {
@@ -69,13 +99,16 @@ export default function BlogExplainer({
   };
 
   const handleCopy = async () => {
-    if (!result) return;
-    const parts = [result.summary];
-    if (Array.isArray(result.keyTakeaways) && result.keyTakeaways.length > 0) {
+    if (!activeResult) return;
+    const parts = [activeResult.summary];
+    if (
+      Array.isArray(activeResult.keyTakeaways) &&
+      activeResult.keyTakeaways.length > 0
+    ) {
       parts.push(
         '',
         'Key Takeaways:',
-        ...result.keyTakeaways.map((item) => `- ${item}`)
+        ...activeResult.keyTakeaways.map((item) => `- ${item}`)
       );
     }
     const ok = await copyTextSafely(parts.join('\n').trim());
@@ -85,12 +118,12 @@ export default function BlogExplainer({
     }
   };
 
-  const paragraphs = String(result?.summary || '')
+  const paragraphs = String(activeResult?.summary || '')
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean);
 
-  const resultLanguage = result?.language || language;
+  const resultLanguage = activeResult?.language || language;
   const isRtl = String(resultLanguage).toLowerCase() === 'urdu';
 
   return (
@@ -132,19 +165,39 @@ export default function BlogExplainer({
           disabled={loading}
         />
 
-        <div className="flex justify-stretch sm:justify-end">
-          <PixelPromptButton
-            variant="accent"
-            size="md"
-            icon={Sparkle}
-            loadingLabel="Explaining..."
-            successLabel="Explained"
-            disabled={loading}
-            onClick={handleExplain}
-            className="w-full sm:w-auto justify-between min-w-[164px]"
-          >
-            Explain Post
-          </PixelPromptButton>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {!activeResult && !loading && !error ? (
+            <p className="font-mono text-[11px] text-[#71717A]">
+              No saved explanation for {language} · {selectedDepth.label} yet — click Explain Post.
+            </p>
+          ) : (
+            <span className="hidden sm:block" aria-hidden="true" />
+          )}
+
+          {isCurrentCached ? (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="inline-flex items-center justify-between gap-2.5 h-10 px-4 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/30 text-[13px] font-medium text-[#22C55E] whitespace-nowrap shrink-0 min-w-[164px] w-full sm:w-auto opacity-85 cursor-not-allowed select-none"
+            >
+              <span className="leading-none tracking-[-0.01em]">Explained</span>
+              <Check size={15} weight="bold" className="shrink-0" aria-hidden="true" />
+            </button>
+          ) : (
+            <PixelPromptButton
+              variant="accent"
+              size="md"
+              icon={Sparkle}
+              loadingLabel="Explaining..."
+              successLabel="Explained"
+              disabled={loading}
+              onClick={handleExplain}
+              className="w-full sm:w-auto justify-between min-w-[164px]"
+            >
+              Explain Post
+            </PixelPromptButton>
+          )}
         </div>
       </div>
 
@@ -175,7 +228,7 @@ export default function BlogExplainer({
         </div>
       )}
 
-      {result && (
+      {activeResult && (
         <div className="rounded-xl bg-[#0A0A0C] border border-[#222228] p-4 sm:p-5 space-y-5">
           {paragraphs.length > 0 && (
             <div
@@ -201,8 +254,8 @@ export default function BlogExplainer({
             </div>
           )}
 
-          {Array.isArray(result.keyTakeaways) &&
-            result.keyTakeaways.length > 0 && (
+          {Array.isArray(activeResult.keyTakeaways) &&
+            activeResult.keyTakeaways.length > 0 && (
               <div
                 dir={isRtl ? 'rtl' : 'ltr'}
                 className={`pt-4 border-t border-[#222228] ${isRtl ? 'text-right' : 'text-left'}`}
@@ -211,7 +264,7 @@ export default function BlogExplainer({
                   Key Takeaways
                 </h3>
                 <ul className="space-y-2">
-                  {result.keyTakeaways.map((point, idx) => (
+                  {activeResult.keyTakeaways.map((point, idx) => (
                     <li
                       key={idx}
                       className="flex items-start gap-2.5 text-sm text-[#D4D4D8] leading-relaxed"
@@ -229,13 +282,19 @@ export default function BlogExplainer({
 
           <div className="pt-3.5 border-t border-[#222228] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#71717A]">
-              <span>{result.language || language}</span>
+              <span>{activeResult.language || language}</span>
               <span aria-hidden="true">·</span>
-              <span className="capitalize">{result.depth || selectedDepth.id}</span>
-              {result.modelUsed && (
+              <span className="capitalize">{activeResult.depth || selectedDepth.id}</span>
+              {activeResult.modelUsed && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="break-all">{result.modelUsed}</span>
+                  <span className="break-all">{activeResult.modelUsed}</span>
+                </>
+              )}
+              {showSavedLocally && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Saved locally</span>
                 </>
               )}
             </div>

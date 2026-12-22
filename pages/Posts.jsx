@@ -367,7 +367,7 @@ export default function Post() {
           </div>
         )}
 
-        <PostAIToolkit postId={post._id} />
+        <PostAIToolkit postId={post._id} postUpdatedAt={post?.updatedAt} />
 
         <div className="flex flex-wrap items-center justify-between gap-4 py-4 mb-12 border-y border-[#222228]">
           <div className="flex items-center gap-5">
