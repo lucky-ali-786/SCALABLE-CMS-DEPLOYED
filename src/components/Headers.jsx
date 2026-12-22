@@ -88,8 +88,8 @@ const Headers = () => {
         { name: 'About', to: '/about', match: ['/about'] },
       ];
 
-  const writeTarget = loggedIn ? '/add-post' : '/signup';
   const writeActive = location.pathname === '/add-post';
+  const loginActive = location.pathname === '/login';
 
   const displayName = userData?.name || userData?.fullName || 'Account';
   const displayEmail = userData?.email || '';
@@ -207,95 +207,109 @@ const Headers = () => {
               {theme === 'dark' ? <Sun size={16} weight="regular" /> : <Moon size={16} weight="regular" />}
             </button>
 
-            <Link
-              to={writeTarget}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 border transition-colors duration-150 ${
-                writeActive
-                  ? 'border-[#32323C] bg-[#18181D] text-[#F4F4F5]'
-                  : 'border-[#222228] hover:border-[#32323C] bg-transparent hover:bg-[#18181D] text-[#D4D4D8] hover:text-[#F4F4F5]'
-              }`}
-            >
-              <Feather size={15} weight="regular" className="shrink-0" />
-              <span>Write</span>
-            </Link>
-
             {loggedIn ? (
-              <div ref={accountMenuRef} className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setAccountOpen((prev) => !prev)}
-                  aria-expanded={accountOpen}
-                  aria-haspopup="menu"
-                  aria-label="Account menu"
-                  className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5] whitespace-nowrap shrink-0 transition-colors duration-150"
+              <>
+                <Link
+                  to="/add-post"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 border transition-colors duration-150 ${
+                    writeActive
+                      ? 'border-[#32323C] bg-[#18181D] text-[#F4F4F5]'
+                      : 'border-[#222228] hover:border-[#32323C] bg-transparent hover:bg-[#18181D] text-[#D4D4D8] hover:text-[#F4F4F5]'
+                  }`}
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#18181D] border border-[#32323C] flex items-center justify-center font-mono text-[10px] text-[#F4F4F5] shrink-0">
-                    {initials}
-                  </span>
-                  <CaretDown
-                    size={12}
-                    weight="bold"
-                    className={`text-[#A1A1AA] transition-transform duration-150 ${
-                      accountOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
+                  <Feather size={15} weight="regular" className="shrink-0" />
+                  <span>Write</span>
+                </Link>
 
-                <AnimatePresence>
-                  {accountOpen && (
-                    <motion.div
-                      role="menu"
-                      aria-label="Account options"
-                      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute right-0 top-[calc(100%+10px)] w-56 rounded-xl bg-[#121216] border border-[#222228] p-1.5 z-50"
-                      style={{ boxShadow: 'var(--nx-nav-shadow)' }}
-                    >
-                      <div className="px-3 py-2 mb-1 border-b border-[#222228]">
-                        <p className="text-sm font-medium text-[#F4F4F5] truncate">{displayName}</p>
-                        {displayEmail && (
-                          <p className="font-mono text-[11px] text-[#71717A] truncate mt-0.5">
-                            {displayEmail}
-                          </p>
-                        )}
-                      </div>
+                <div ref={accountMenuRef} className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((prev) => !prev)}
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    aria-label="Account menu"
+                    className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5] whitespace-nowrap shrink-0 transition-colors duration-150"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#18181D] border border-[#32323C] flex items-center justify-center font-mono text-[10px] text-[#F4F4F5] shrink-0">
+                      {initials}
+                    </span>
+                    <CaretDown
+                      size={12}
+                      weight="bold"
+                      className={`text-[#A1A1AA] transition-transform duration-150 ${
+                        accountOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
 
-                      <Link
-                        to="/dashboard"
-                        role="menuitem"
-                        onClick={() => setAccountOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#18181D] transition-colors"
+                  <AnimatePresence>
+                    {accountOpen && (
+                      <motion.div
+                        role="menu"
+                        aria-label="Account options"
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute right-0 top-[calc(100%+10px)] w-56 rounded-xl bg-[#121216] border border-[#222228] p-1.5 z-50"
+                        style={{ boxShadow: 'var(--nx-nav-shadow)' }}
                       >
-                        <UserCircle size={17} weight="regular" />
-                        <span>My Posts</span>
-                      </Link>
+                        <div className="px-3 py-2 mb-1 border-b border-[#222228]">
+                          <p className="text-sm font-medium text-[#F4F4F5] truncate">{displayName}</p>
+                          {displayEmail && (
+                            <p className="font-mono text-[11px] text-[#71717A] truncate mt-0.5">
+                              {displayEmail}
+                            </p>
+                          )}
+                        </div>
 
-                      <Link
-                        to="/add-post"
-                        role="menuitem"
-                        onClick={() => setAccountOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#18181D] transition-colors"
-                      >
-                        <Feather size={17} weight="regular" />
-                        <span>New Story</span>
-                      </Link>
+                        <Link
+                          to="/dashboard"
+                          role="menuitem"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#18181D] transition-colors"
+                        >
+                          <UserCircle size={17} weight="regular" />
+                          <span>My Posts</span>
+                        </Link>
 
-                      <div className="my-1 border-t border-[#222228]" />
+                        <Link
+                          to="/add-post"
+                          role="menuitem"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#18181D] transition-colors"
+                        >
+                          <Feather size={17} weight="regular" />
+                          <span>New Story</span>
+                        </Link>
 
-                      <Logoutbtn className="w-full justify-start text-sm" />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                        <div className="my-1 border-t border-[#222228]" />
+
+                        <Logoutbtn className="w-full justify-start text-sm" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-sm font-medium text-[#F4F4F5] whitespace-nowrap shrink-0 transition-colors duration-150"
-              >
-                Sign In
-              </Link>
+              <>
+                <Link
+                  to="/login"
+                  className={`inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap shrink-0 border transition-colors duration-150 ${
+                    loginActive
+                      ? 'border-[#32323C] bg-[#18181D] text-[#F4F4F5]'
+                      : 'border-[#222228] hover:border-[#32323C] bg-transparent hover:bg-[#18181D] text-[#D4D4D8] hover:text-[#F4F4F5]'
+                  }`}
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-sm font-medium text-[#F4F4F5] whitespace-nowrap shrink-0 transition-colors duration-150"
+                >
+                  Sign Up
+                </Link>
+              </>
             )}
           </div>
 
@@ -365,50 +379,65 @@ const Headers = () => {
                 <div className="my-3 border-t border-[#222228]" />
 
                 <div className="space-y-2.5">
-                  <Link
-                    to={writeTarget}
-                    onClick={() => setMobileOpen(false)}
-                    className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border text-sm font-medium transition-colors ${
-                      writeActive
-                        ? 'border-[#32323C] bg-[#18181D] text-[#F4F4F5]'
-                        : 'border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5]'
-                    }`}
-                  >
-                    <Feather size={16} weight="regular" />
-                    <span>Write</span>
-                  </Link>
-
                   {loggedIn ? (
-                    <div className="pt-1 space-y-2">
+                    <>
                       <Link
-                        to="/dashboard"
+                        to="/add-post"
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-[#18181D] transition-colors"
+                        className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border text-sm font-medium transition-colors ${
+                          writeActive
+                            ? 'border-[#32323C] bg-[#18181D] text-[#F4F4F5]'
+                            : 'border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5]'
+                        }`}
                       >
-                        <span className="w-8 h-8 rounded-full bg-[#18181D] border border-[#32323C] flex items-center justify-center font-mono text-xs text-[#F4F4F5] shrink-0">
-                          {initials}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-[#F4F4F5] truncate">
-                            {displayName}
-                          </p>
-                          {displayEmail && (
-                            <p className="font-mono text-[11px] text-[#71717A] truncate">
-                              {displayEmail}
-                            </p>
-                          )}
-                        </div>
+                        <Feather size={16} weight="regular" />
+                        <span>Write</span>
                       </Link>
-                      <Logoutbtn className="w-full justify-start px-2" />
-                    </div>
+
+                      <div className="pt-1 space-y-2">
+                        <Link
+                          to="/dashboard"
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-[#18181D] transition-colors"
+                        >
+                          <span className="w-8 h-8 rounded-full bg-[#18181D] border border-[#32323C] flex items-center justify-center font-mono text-xs text-[#F4F4F5] shrink-0">
+                            {initials}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-[#F4F4F5] truncate">
+                              {displayName}
+                            </p>
+                            {displayEmail && (
+                              <p className="font-mono text-[11px] text-[#71717A] truncate">
+                                {displayEmail}
+                              </p>
+                            )}
+                          </div>
+                        </Link>
+                        <Logoutbtn className="w-full justify-start px-2" />
+                      </div>
+                    </>
                   ) : (
-                    <Link
-                      to="/login"
-                      onClick={() => setMobileOpen(false)}
-                      className="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-sm font-medium text-[#F4F4F5] transition-colors"
-                    >
-                      Sign In
-                    </Link>
+                    <>
+                      <Link
+                        to="/login"
+                        onClick={() => setMobileOpen(false)}
+                        className={`w-full inline-flex items-center justify-center py-2.5 px-4 rounded-full border text-sm font-medium transition-colors ${
+                          loginActive
+                            ? 'border-[#32323C] bg-[#18181D] text-[#F4F4F5]'
+                            : 'border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5]'
+                        }`}
+                      >
+                        Login
+                      </Link>
+                      <Link
+                        to="/signup"
+                        onClick={() => setMobileOpen(false)}
+                        className="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-full bg-[#E85D3F] hover:bg-[#F26D50] text-sm font-medium text-[#F4F4F5] transition-colors"
+                      >
+                        Sign Up
+                      </Link>
+                    </>
                   )}
                 </div>
               </div>
