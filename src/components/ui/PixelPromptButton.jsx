@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Lightning } from '@phosphor-icons/react';
-import { useTheme } from '../../context/ThemeContext.jsx';
+import { useTheme } from '../../context/useTheme.js';
 
-const CELL_STEP = 4; // 3px crisp square pixel + 1px gap
+const CELL_STEP = 4;
 const PIXEL_SIZE = 3;
 
 function hash2d(c, r) {
@@ -19,9 +19,9 @@ export default function PixelPromptButton({
   icon,
   onClick,
   disabled = false,
-  size = 'md', // 'sm' | 'md' | 'lg'
-  variant = 'dark', // 'accent' | 'dark' | 'paper'
-  instant = false, // when true, fires click ripple + onClick without loading/check cycle
+  size = 'md',
+  variant = 'dark',
+  instant = false,
   className = '',
   ariaLabel,
   type = 'button',
@@ -32,9 +32,8 @@ export default function PixelPromptButton({
   const canvasRef = useRef(null);
   const rafRef = useRef(null);
 
-  const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success'
+  const [status, setStatus] = useState('idle');
 
-  // Mutable animation state for 60fps canvas rendering without React re-renders
   const animRef = useRef({
     width: 0,
     height: 0,
@@ -45,7 +44,7 @@ export default function PixelPromptButton({
     smoothX: -999,
     smoothY: -999,
     hoverIntensity: 0,
-    ripple: null, // { x, y, start }
+    ripple: null,
     successFlashStart: 0,
     status: 'idle',
     variant,
@@ -84,7 +83,6 @@ export default function PixelPromptButton({
       const cols = Math.ceil(width / CELL_STEP);
       const rows = Math.ceil(height / CELL_STEP);
 
-      // Smoothly interpolate hover intensity and pointer tracking
       const targetHover = state.hovered && !prefersReduced ? 1 : 0;
       state.hoverIntensity += (targetHover - state.hoverIntensity) * 0.16;
       if (state.hoverIntensity < 0.004 && targetHover === 0) {
@@ -101,7 +99,6 @@ export default function PixelPromptButton({
         }
       }
 
-      // Compute active ripple wave
       let rippleRadius = -1;
       let rippleAlpha = 0;
       if (state.ripple && !prefersReduced) {
@@ -118,7 +115,6 @@ export default function PixelPromptButton({
         }
       }
 
-      // Compute success completion flash
       let successBoost = 0;
       if (state.successFlashStart && !prefersReduced) {
         const elapsed = now - state.successFlashStart;
@@ -149,30 +145,25 @@ export default function PixelPromptButton({
           const h = hash2d(c, r);
           const h2 = hash2d(c + 31, r + 47);
 
-          // Baseline subtle mosaic texture (always crisp & legible like Aceternity)
           let alpha = isAccent
             ? 0.045 + h * 0.145
             : 0.025 + h * 0.07;
 
-          // Subtle organic ambient breathing when hovered or loading
           if (!prefersReduced && (state.hoverIntensity > 0.01 || isLoading)) {
             const breathe = 0.5 + 0.5 * Math.sin(tSec * (2.2 + h2 * 3.1) + h * 18);
             alpha += breathe * (isAccent ? 0.05 : 0.03) * state.hoverIntensity;
           }
 
-          // Pointer-tracking pixel illumination bloom
           if (state.hoverIntensity > 0.005) {
             const dist = Math.hypot(cx - state.smoothX, cy - state.smoothY);
             if (dist < hoverRadius) {
               const falloff = Math.pow(1 - dist / hoverRadius, 1.55);
-              // Per-pixel crisp brightness variance so individual tiles sparkle
               const sparkle = 0.55 + h2 * 0.75;
               const peak = isAccent ? 0.56 : 0.36;
               alpha += falloff * sparkle * peak * state.hoverIntensity;
             }
           }
 
-          // Outward expanding circular click ripple
           if (rippleRadius >= 0 && state.ripple) {
             const dist = Math.hypot(cx - state.ripple.x, cy - state.ripple.y);
             const bandWidth = 18;
@@ -183,7 +174,6 @@ export default function PixelPromptButton({
             }
           }
 
-          // Twinkling pixel cascade while generating/loading
           if (isLoading) {
             const phase = tSec * (5.2 + h * 7.4) + h2 * 25.0;
             const pulse = Math.sin(phase);
@@ -191,7 +181,6 @@ export default function PixelPromptButton({
               const norm = (pulse - 0.15) / 0.85;
               alpha += Math.pow(norm, 1.4) * (isAccent ? 0.52 : 0.38);
             }
-            // Horizontal scan wave shimmer
             const waveX = ((tSec * 140) % (width + 60)) - 30;
             const dx = Math.abs(cx - waveX);
             if (dx < 26) {
@@ -199,7 +188,6 @@ export default function PixelPromptButton({
             }
           }
 
-          // Success flash
           if (successBoost > 0) {
             alpha += successBoost * (0.55 + h * 0.65);
           } else if (state.status === 'success') {
@@ -214,7 +202,6 @@ export default function PixelPromptButton({
         }
       }
 
-      // Keep animating only while motion is active
       return Boolean(
         !prefersReduced &&
           (state.hovered ||
@@ -240,7 +227,6 @@ export default function PixelPromptButton({
     rafRef.current = requestAnimationFrame(step);
   }, [drawFrame]);
 
-  // Keep animation refs in sync with React props/state
   useEffect(() => {
     animRef.current.status = status;
     animRef.current.variant = variant;
@@ -251,7 +237,6 @@ export default function PixelPromptButton({
     ensureLoop();
   }, [status, variant, theme, ensureLoop]);
 
-  // Measure button dimensions & configure high-DPI canvas
   useEffect(() => {
     const button = buttonRef.current;
     const canvas = canvasRef.current;
@@ -353,7 +338,6 @@ export default function PixelPromptButton({
       ? 'h-11 px-5 text-sm font-medium gap-3'
       : 'h-10 px-4 text-[13px] font-medium gap-2.5';
 
-  // Tactile Aceternity glossy bevel styles adapted to Nexus editorial palette
   const surfaceStyle =
     variant === 'accent'
       ? status === 'success'
@@ -412,20 +396,17 @@ export default function PixelPromptButton({
       style={surfaceStyle}
       className={`relative overflow-hidden inline-flex items-center justify-between rounded-full border whitespace-nowrap shrink-0 select-none transition-[border-color,box-shadow,filter] duration-200 hover:brightness-105 disabled:opacity-55 disabled:cursor-not-allowed ${sizeClasses} ${className}`}
     >
-      {/* Crisp high-DPI 3px pixel matrix canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full"
       />
 
-      {/* Subtle glossy top rim sheen */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
       />
 
-      {/* Left label */}
       <span
         className={`relative z-10 leading-none tracking-[-0.01em] ${
           status === 'success' && variant !== 'accent' ? 'text-[#22C55E]' : ''
@@ -434,7 +415,6 @@ export default function PixelPromptButton({
         {labelText}
       </span>
 
-      {/* Right animated status icon (Icon -> Circular Loader -> Checkmark) */}
       <span className="relative z-10 inline-flex items-center justify-center w-4 h-4 shrink-0">
         <AnimatePresence mode="wait" initial={false}>
           {status === 'loading' ? (

@@ -17,12 +17,13 @@ import { getPost, deletePost } from '../appwrite/config.js';
 import { getUser } from '../appwrite/auth.js';
 import { togglelike, getlikes, mylikes } from '../appwrite/likes.js';
 import Comment from '../src/components/Comment.jsx';
+import PostAIToolkit from '../src/components/ai/PostAIToolkit.jsx';
 import SafeHTML from '../src/utils/Safehtml.jsx';
 import CoverImage from '../src/components/ui/CoverImage.jsx';
 import ConfirmModal from '../src/components/ConfirmModal.jsx';
 import Toast from '../src/components/Toast.jsx';
 import { ArticleReaderSkeleton } from '../src/components/ui/Skeleton.jsx';
-import { useTheme } from '../src/context/ThemeContext.jsx';
+import { useTheme } from '../src/context/useTheme.js';
 import {
   calculateReadingTime,
   copyTextSafely,
@@ -55,7 +56,6 @@ export default function Post() {
       ? post.userId === userData._id || userData.role === 'admin'
       : false;
 
-  // Reading progress bar listener
   useEffect(() => {
     const onScroll = () => {
       const scrollTop = window.scrollY;
@@ -72,7 +72,6 @@ export default function Post() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Load post strictly from database
   useEffect(() => {
     if (!_id) {
       navigate('/');
@@ -207,7 +206,6 @@ export default function Post() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F5] transition-colors duration-200">
-      {/* Fixed 2px Terracotta Reading Progress Bar */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none"
@@ -218,7 +216,6 @@ export default function Post() {
         />
       </div>
 
-      {/* Top Reader Utility Bar */}
       <div className="sticky top-0 z-30 border-b backdrop-blur-md bg-[#0A0A0C]/90 border-[#222228] transition-colors">
         <div className="w-full px-3.5 sm:px-10 lg:px-14 h-14 flex items-center justify-between gap-2.5 sm:gap-4">
           <Link
@@ -250,7 +247,6 @@ export default function Post() {
               </>
             )}
 
-            {/* Global Obsidian Dark / Warm Paper Light Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -274,9 +270,7 @@ export default function Post() {
         </div>
       </div>
 
-      {/* Wide Editorial Article Column */}
       <main className="w-full max-w-[920px] mx-auto px-4 sm:px-10 pt-8 sm:pt-14 pb-20">
-        {/* Story Metadata & Title */}
         <header className="mb-8">
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs mb-3.5 sm:mb-4 tabular-nums text-[#71717A]">
             {post.topic && <span className="text-[#E85D3F]">{post.topic}</span>}
@@ -302,7 +296,6 @@ export default function Post() {
             </p>
           )}
 
-          {/* Author Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 py-4 border-y border-[#222228]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-full border flex items-center justify-center font-mono text-xs font-medium shrink-0 bg-[#121216] border-[#222228] text-[#F4F4F5]">
@@ -338,7 +331,6 @@ export default function Post() {
           </div>
         </header>
 
-        {/* 16:9 Featured Cover Image */}
         {post.featuredImage && (
           <figure className="mb-10">
             <div className="w-full aspect-video rounded-xl overflow-hidden border border-[#222228] bg-[#121216]">
@@ -351,7 +343,6 @@ export default function Post() {
           </figure>
         )}
 
-        {/* Sanitized Long-Form Editorial Prose */}
         <article className="mb-12">
           <SafeHTML
             htmlContent={post.content}
@@ -360,7 +351,6 @@ export default function Post() {
           />
         </article>
 
-        {/* Tags */}
         {Array.isArray(post.tags) && post.tags.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs pb-8 text-[#71717A]">
             {post.tags.map((tag, idx) => (
@@ -377,7 +367,8 @@ export default function Post() {
           </div>
         )}
 
-        {/* Engagement Bar */}
+        <PostAIToolkit postId={post._id} />
+
         <div className="flex flex-wrap items-center justify-between gap-4 py-4 mb-12 border-y border-[#222228]">
           <div className="flex items-center gap-5">
             <button
@@ -423,7 +414,6 @@ export default function Post() {
           </div>
         </div>
 
-        {/* Real-Time Discussion Section */}
         <section id="discussion" aria-label="Discussion">
           <Comment
             postId={post._id}
@@ -434,7 +424,6 @@ export default function Post() {
         </section>
       </main>
 
-      {/* Delete Confirm Modal */}
       <ConfirmModal
         isOpen={showDeleteConfirm}
         title="Delete this story?"

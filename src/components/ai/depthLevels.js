@@ -1,0 +1,32 @@
+export const DEPTH_LEVELS = [
+  {
+    id: 'low',
+    index: 0,
+    label: 'Low',
+    modeTitle: 'Quick Summary',
+    modelLabel: 'Qwen 3.5',
+    trackLabel: 'Qwen 3.5',
+    model: 'qwen3.5-397b',
+    hint: 'Fast, concise key points',
+  },
+  {
+    id: 'medium',
+    index: 1,
+    label: 'Medium',
+    modeTitle: 'Balanced Explainer',
+    modelLabel: 'Qwen SEA-LION',
+    trackLabel: 'SEA-LION',
+    model: 'qwen-SEA-LION-v5-397b-a17b-plus',
+    hint: 'Natural regional clarity & context',
+  },
+  {
+    id: 'high',
+    index: 2,
+    label: 'High',
+    modeTitle: 'Deep Reasoning',
+    modelLabel: 'DeepSeek',
+    trackLabel: 'DeepSeek',
+    model: 'deepseek-v4.1-flash-1017',
+    hint: 'In-depth conceptual breakdown',
+  },
+];

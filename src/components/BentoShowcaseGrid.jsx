@@ -1,16 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowUpRight,
   CalendarBlank,
   Check,
   Clock,
-  MagnifyingGlass,
   PaperPlaneTilt,
   ShieldCheck,
   FileText,
   BookOpen,
   Sparkle,
   Command,
+  X,
 } from '@phosphor-icons/react';
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
@@ -35,7 +36,6 @@ function BentoCardShell({ children, index = 0 }) {
   );
 }
 
-/* Card 1: One Shortcut (Cmd+K) */
 function ShortcutCard({ onOpenPalette }) {
   const prefersReduced = useReducedMotion();
   const [pressed, setPressed] = useState(false);
@@ -114,7 +114,6 @@ const SCHEDULE_SLOTS = [
   { id: 'friday', short: 'Fri 08:30', detail: 'Friday · 08:30' },
 ];
 
-/* Card 2: Schedule Messages Micro-Interaction */
 function ScheduleMessagesCard() {
   const prefersReduced = useReducedMotion();
   const [activeSlot, setActiveSlot] = useState(SCHEDULE_SLOTS[1].id);
@@ -134,7 +133,6 @@ function ScheduleMessagesCard() {
         data-testid="schedule-messages-card"
         className="min-h-[144px] sm:h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden"
       >
-        {/* Top Row: Note Title + Live Queue Pill */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <CalendarBlank size={13} className="text-[#E85D3F] shrink-0" />
@@ -166,7 +164,6 @@ function ScheduleMessagesCard() {
           </AnimatePresence>
         </div>
 
-        {/* Middle Row: Tactile Schedule Slot Picker with Gliding Pill */}
         <div
           role="radiogroup"
           aria-label="Choose scheduled delivery time"
@@ -204,7 +201,6 @@ function ScheduleMessagesCard() {
           })}
         </div>
 
-        {/* Bottom Row: Selected Window + Animated Schedule Action */}
         <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#222228]">
           <div className="flex items-center gap-1.5 min-w-0 font-mono text-[10.5px] text-[#A1A1AA] tabular-nums">
             <Clock size={12} className="text-[#71717A] shrink-0" />
@@ -274,7 +270,6 @@ function ScheduleMessagesCard() {
   );
 }
 
-/* Card 3: Quiet Writing Assist */
 function WritingAssistCard() {
   const prefersReduced = useReducedMotion();
   const [refined, setRefined] = useState(false);
@@ -335,71 +330,220 @@ function WritingAssistCard() {
   );
 }
 
-/* Card 4: Ready-to-Publish Flow */
-function PublishChecklistCard() {
-  const prefersReduced = useReducedMotion();
-  const [completedCount, setCompletedCount] = useState(prefersReduced ? 3 : 1);
+const EXPLAINER_STEPS = [
+  {
+    id: 'english',
+    langLabel: 'English',
+    depthLabel: 'Low · Qwen 3.5',
+    excerpt:
+      'Quiet reading layouts reduce visual friction and hold reader attention longer.',
+    progress: 0,
+    thumbLeft: '0%',
+  },
+  {
+    id: 'hindi',
+    langLabel: 'हिन्दी',
+    depthLabel: 'Med · SEA-LION',
+    excerpt:
+      'शांत और साफ़ लेआउट पाठकों का ध्यान भटकाए बिना पढ़ने का अनुभव बेहतर बनाते हैं।',
+    progress: 0.5,
+    thumbLeft: '50%',
+  },
+  {
+    id: 'hinglish',
+    langLabel: 'Hinglish',
+    depthLabel: 'High · DeepSeek',
+    excerpt:
+      'Calm typography aur minimal clutter long-form essays ko bina fatigue ke samajhne mein madad karte hain.',
+    progress: 1,
+    thumbLeft: '100%',
+  },
+];
 
-  const items = [
-    { label: 'Cover art framed', time: '09:41' },
-    { label: 'Topic tags added', time: '09:42' },
-    { label: 'Reading time calculated', time: '09:42' },
-  ];
+function MultilingualExplainerCard() {
+  const prefersReduced = useReducedMotion();
+  const [activeStep, setActiveStep] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const intervalRef = useRef(null);
+
+  const stopCycle = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
 
   useEffect(() => {
-    if (prefersReduced) return undefined;
-    const interval = setInterval(() => {
-      setCompletedCount((prev) => (prev >= 3 ? 1 : prev + 1));
+    if (!isHovered || prefersReduced) {
+      stopCycle();
+      return undefined;
+    }
+    intervalRef.current = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % EXPLAINER_STEPS.length);
     }, 1800);
-    return () => clearInterval(interval);
-  }, [prefersReduced]);
+    return stopCycle;
+  }, [isHovered, prefersReduced]);
+
+  const handleEnter = () => {
+    setIsHovered(true);
+    setActiveStep((prev) => (prev === 0 ? 1 : prev));
+  };
+
+  const handleLeave = () => {
+    stopCycle();
+    setIsHovered(false);
+    setActiveStep(0);
+  };
+
+  const handleBlurCapture = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      handleLeave();
+    }
+  };
+
+  const current = EXPLAINER_STEPS[activeStep] || EXPLAINER_STEPS[0];
 
   return (
     <BentoCardShell index={3}>
-      <div className="h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] p-4 flex flex-col justify-center gap-2.5">
-        {items.map((item, idx) => {
-          const done = idx < completedCount;
-          return (
-            <div key={item.label} className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <motion.span
-                  animate={prefersReduced ? undefined : { scale: done ? 1 : 0.92 }}
-                  transition={{ type: 'spring', stiffness: 460, damping: 24 }}
-                  className={`w-4 h-4 rounded-full flex items-center justify-center border transition-colors duration-200 shrink-0 ${
-                    done
-                      ? 'bg-[#22C55E]/15 border-[#22C55E] text-[#22C55E]'
-                      : 'border-[#32323C] text-transparent'
+      <div
+        data-testid="multilingual-explainer-card"
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        onFocusCapture={() => setIsHovered(true)}
+        onBlurCapture={handleBlurCapture}
+        className="h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] hover:border-[#32323C] p-3 flex flex-col justify-between overflow-hidden transition-[border-color] duration-200"
+      >
+        <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+            {EXPLAINER_STEPS.map((step, idx) => {
+              const selected = idx === activeStep;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onMouseEnter={() => setActiveStep(idx)}
+                  onClick={() => setActiveStep(idx)}
+                  aria-pressed={selected}
+                  className={`relative px-1.5 py-0.5 rounded-md font-mono text-[9.5px] whitespace-nowrap transition-[border-color,background-color] duration-150 ${
+                    selected
+                      ? 'text-[#F4F4F5]'
+                      : 'text-[#71717A] hover:text-[#A1A1AA]'
                   }`}
                 >
-                  <Check size={10} weight="bold" />
-                </motion.span>
-                <span
-                  className={`text-xs truncate transition-colors duration-200 ${
-                    done ? 'text-[#F4F4F5]' : 'text-[#71717A]'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </div>
-              <span className="font-mono text-[11px] text-[#71717A] tabular-nums shrink-0">
-                {done ? item.time : '—'}
-              </span>
+                  {selected && (
+                    <motion.span
+                      layoutId="bento-explainer-lang-pill"
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 360, damping: 30 }
+                      }
+                      className="absolute inset-0 rounded-md bg-[#18181D] border border-[#32323C]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1">
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        className="w-1 h-1 rounded-full bg-[#E85D3F] shrink-0"
+                      />
+                    )}
+                    <span>{step.langLabel}</span>
+                  </span>
+                </button>
+              );
+            })}
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md font-mono text-[9.5px] text-[#71717A] whitespace-nowrap"
+            >
+              বাংলা
+            </span>
+          </div>
+
+          <span className="font-mono text-[9px] text-[#71717A] whitespace-nowrap shrink-0 tabular-nums">
+            +10 langs
+          </span>
+        </div>
+
+        <div className="h-[42px] flex items-center overflow-hidden px-0.5">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={current.id}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+              className="text-[11.5px] text-[#D4D4D8] leading-[1.48] line-clamp-2"
+            >
+              &ldquo;{current.excerpt}&rdquo;
+            </motion.p>
+          </AnimatePresence>
+        </div>
+
+        <div className="space-y-1.5 pt-1">
+          <div className="relative px-1">
+            <div
+              className="relative h-[2px] w-full rounded-full"
+              style={{ backgroundColor: 'var(--nx-border)' }}
+            >
+              <motion.div
+                animate={{ scaleX: current.progress }}
+                transition={
+                  prefersReduced
+                    ? { duration: 0 }
+                    : { type: 'spring', stiffness: 320, damping: 26 }
+                }
+                className="absolute inset-0 bg-[#E85D3F] origin-left rounded-full"
+              />
+              <motion.span
+                aria-hidden="true"
+                animate={{ left: current.thumbLeft }}
+                transition={
+                  prefersReduced
+                    ? { duration: 0 }
+                    : { type: 'spring', stiffness: 320, damping: 26 }
+                }
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#E85D3F]"
+              />
             </div>
-          );
-        })}
+          </div>
+
+          <div className="flex items-center justify-between gap-1">
+            {EXPLAINER_STEPS.map((step, idx) => {
+              const active = idx === activeStep;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onMouseEnter={() => setActiveStep(idx)}
+                  onClick={() => setActiveStep(idx)}
+                  className={`font-mono text-[8.5px] sm:text-[9px] whitespace-nowrap leading-none transition-[opacity,transform] duration-150 ${
+                    active
+                      ? 'text-[#E85D3F] font-medium'
+                      : 'text-[#71717A] hover:text-[#A1A1AA]'
+                  }`}
+                >
+                  {step.depthLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       <div className="mt-5">
-        <h3 className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">Ready-to-Publish Flow</h3>
+        <h3 className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">
+          Multilingual Explainer
+        </h3>
         <p className="text-sm text-[#A1A1AA] leading-relaxed">
-          Frame cover photography, schedule release times, and verify reading length from a single calm studio bar.
+          Break down any essay into clear takeaways across 14 Indian languages, tuned from quick summaries to deep reasoning.
         </p>
       </div>
     </BentoCardShell>
   );
 }
 
-/* Card 5: Safe by Default */
 function SafeDeliveryCard() {
   return (
     <BentoCardShell index={4}>
@@ -444,68 +588,197 @@ function SafeDeliveryCard() {
   );
 }
 
-/* Card 6: Instant Discovery */
-function InstantDiscoveryCard({ onOpenPalette }) {
+const FACT_CHECK_ROWS = [
+  {
+    id: 'node-fetch',
+    verdict: 'verified',
+    claim: 'Native fetch ships in Node 22',
+    source: 'nodejs.org',
+    stagger: 0.08,
+  },
+  {
+    id: 'redis-latency',
+    verdict: 'partially_true',
+    claim: 'Redis keeps reads under 1ms',
+    source: 'redis.io',
+    stagger: 0.2,
+  },
+  {
+    id: 'http3-tcp',
+    verdict: 'disputed',
+    claim: 'HTTP/3 runs over TCP sockets',
+    source: 'rfc-editor.org',
+    stagger: 0.32,
+  },
+];
+
+function FactCheckStatusIcon({ verdict }) {
+  if (verdict === 'verified') {
+    return (
+      <span className="w-3.5 h-3.5 rounded-full bg-[#22C55E]/15 border border-[#22C55E]/70 text-[#22C55E] flex items-center justify-center shrink-0">
+        <Check size={8} weight="bold" />
+      </span>
+    );
+  }
+  if (verdict === 'partially_true') {
+    return (
+      <span className="w-3.5 h-3.5 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/70 flex items-center justify-center shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
+      </span>
+    );
+  }
+  return (
+    <span className="w-3.5 h-3.5 rounded-full bg-[#E85D3F]/15 border border-[#E85D3F]/75 text-[#E85D3F] flex items-center justify-center shrink-0">
+      <X size={8} weight="bold" />
+    </span>
+  );
+}
+
+function LiveFactCheckCard() {
   const prefersReduced = useReducedMotion();
-  const fullQuery = 'system design';
-  const [typedLength, setTypedLength] = useState(fullQuery.length);
+  const [isHovered, setIsHovered] = useState(false);
+  const [scanCycle, setScanCycle] = useState(0);
+  const [hoveredRow, setHoveredRow] = useState(null);
 
-  useEffect(() => {
-    if (prefersReduced) {
-      setTypedLength(fullQuery.length);
-      return undefined;
-    }
-    let idx = 0;
-    const interval = setInterval(() => {
-      idx = (idx + 1) % (fullQuery.length + 10);
-      setTypedLength(Math.min(fullQuery.length, idx));
-    }, 180);
-    return () => clearInterval(interval);
-  }, [prefersReduced]);
+  const handleEnter = () => {
+    setIsHovered(true);
+    setScanCycle((prev) => prev + 1);
+  };
 
-  const displayedQuery = fullQuery.slice(0, typedLength);
+  const handleLeave = () => {
+    setIsHovered(false);
+    setHoveredRow(null);
+  };
 
   return (
     <BentoCardShell index={5}>
-      <button
-        type="button"
-        onClick={onOpenPalette}
-        className="w-full text-left h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] hover:border-[#32323C] p-3.5 flex flex-col justify-between transition-colors duration-200"
+      <div
+        data-testid="live-fact-check-card"
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        className="relative h-36 rounded-xl bg-[#0A0A0C] border border-[#222228] hover:border-[#32323C] p-3 flex flex-col justify-between overflow-hidden transition-[border-color] duration-200"
       >
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#121216] border border-[#222228]">
-          <MagnifyingGlass size={14} className="text-[#71717A] shrink-0" />
-          <span className="font-mono text-xs text-[#F4F4F5] truncate">
-            {displayedQuery || 'search…'}
-          </span>
-          <span className="ml-auto font-mono text-[10px] text-[#71717A] tabular-nums shrink-0">
-            14 stories · 0.1s
+        {isHovered && !prefersReduced && scanCycle > 0 && (
+          <motion.div
+            key={scanCycle}
+            aria-hidden="true"
+            initial={{ y: 0, opacity: 0 }}
+            animate={{ y: 144, opacity: [0, 0.9, 0.9, 0] }}
+            transition={{ duration: 0.65, ease: SMOOTH_EASE }}
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#E85D3F] to-transparent"
+          />
+        )}
+
+        <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-md bg-[#121216] border border-[#222228]">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <motion.span
+              aria-hidden="true"
+              animate={
+                isHovered && !prefersReduced
+                  ? { scale: [1, 1.35, 1], opacity: [0.8, 1, 0.8] }
+                  : { scale: 1, opacity: 0.75 }
+              }
+              transition={
+                isHovered && !prefersReduced
+                  ? { duration: 1.2, repeat: Infinity, ease: 'easeInOut' }
+                  : { duration: 0.2 }
+              }
+              className="w-1.5 h-1.5 rounded-full bg-[#E85D3F] shrink-0"
+            />
+            <span className="font-mono text-[9.5px] text-[#D4D4D8] truncate">
+              Web Search · GLM-5.2
+            </span>
+          </div>
+          <span className="font-mono text-[9px] text-[#71717A] whitespace-nowrap shrink-0 tabular-nums">
+            3 claims · live
           </span>
         </div>
 
-        <div className="space-y-1.5 pt-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-serif-display text-sm text-[#F4F4F5] truncate">
-              Field Notes on Durable System Design
-            </span>
-            <span className="font-mono text-[10px] text-[#71717A] tabular-nums shrink-0 ml-2">
-              16m
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-serif-display text-sm text-[#A1A1AA] truncate">
-              The Architecture of Calm Reading Rooms
-            </span>
-            <span className="font-mono text-[10px] text-[#71717A] tabular-nums shrink-0 ml-2">
-              10m
-            </span>
-          </div>
+        <div className="flex flex-col gap-1 pt-1">
+          {FACT_CHECK_ROWS.map((row, idx) => {
+            const rowActive = hoveredRow === idx;
+            return (
+              <div
+                key={row.id}
+                onMouseEnter={() => setHoveredRow(idx)}
+                onMouseLeave={() => setHoveredRow(null)}
+                className={`flex items-center justify-between gap-2 px-2 py-1 rounded-md border transition-[border-color,background-color] duration-150 ${
+                  rowActive
+                    ? 'bg-[#121216] border-[#32323C]'
+                    : 'bg-transparent border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <motion.span
+                    animate={
+                      isHovered && !prefersReduced
+                        ? { scale: 1, opacity: 1 }
+                        : { scale: 0.88, opacity: 0.72 }
+                    }
+                    transition={{
+                      duration: 0.22,
+                      delay: isHovered && !prefersReduced ? row.stagger : 0,
+                      ease: SMOOTH_EASE,
+                    }}
+                    className="inline-flex shrink-0"
+                  >
+                    <FactCheckStatusIcon verdict={row.verdict} />
+                  </motion.span>
+                  <span
+                    className={`text-[11px] truncate leading-tight ${
+                      rowActive ? 'text-[#F4F4F5]' : 'text-[#D4D4D8]'
+                    }`}
+                  >
+                    {row.claim}
+                  </span>
+                </div>
+
+                <motion.span
+                  animate={
+                    rowActive || (isHovered && !prefersReduced)
+                      ? { opacity: rowActive ? 1 : 0.92 }
+                      : { opacity: 0.65 }
+                  }
+                  transition={{
+                    duration: 0.2,
+                    delay: isHovered && !prefersReduced && !rowActive ? row.stagger : 0,
+                  }}
+                  className={`inline-flex items-center gap-0.5 font-mono text-[9px] px-1.5 py-0.5 rounded border whitespace-nowrap shrink-0 transition-[border-color,background-color] duration-150 ${
+                    rowActive
+                      ? 'bg-[#18181D] border-[#32323C] text-[#F4F4F5]'
+                      : 'bg-[#121216] border-[#222228] text-[#A1A1AA]'
+                  }`}
+                >
+                  <span>{row.source}</span>
+                  <motion.span
+                    animate={
+                      (rowActive || isHovered) && !prefersReduced
+                        ? { x: 1.5, y: -1.5 }
+                        : { x: 0, y: 0 }
+                    }
+                    transition={{
+                      type: 'spring',
+                      stiffness: 420,
+                      damping: 26,
+                      delay: isHovered && !prefersReduced && !rowActive ? row.stagger : 0,
+                    }}
+                    className="inline-flex"
+                  >
+                    <ArrowUpRight size={9} weight="bold" />
+                  </motion.span>
+                </motion.span>
+              </div>
+            );
+          })}
         </div>
-      </button>
+      </div>
 
       <div className="mt-5">
-        <h3 className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">Instant Discovery</h3>
+        <h3 className="font-serif-display text-xl text-[#F4F4F5] mb-1.5">
+          Live Fact-Check
+        </h3>
         <p className="text-sm text-[#A1A1AA] leading-relaxed">
-          Surface essays by topic, author, or reading time in milliseconds—no algorithmic detours between question and answer.
+          Verify dates, statistics, and technical claims in any essay against live web sources with direct inline citations.
         </p>
       </div>
     </BentoCardShell>
@@ -526,9 +799,9 @@ export default function BentoShowcaseGrid({ onOpenPalette }) {
         <ShortcutCard onOpenPalette={onOpenPalette} />
         <ScheduleMessagesCard />
         <WritingAssistCard />
-        <PublishChecklistCard />
+        <MultilingualExplainerCard />
         <SafeDeliveryCard />
-        <InstantDiscoveryCard onOpenPalette={onOpenPalette} />
+        <LiveFactCheckCard />
       </div>
     </section>
   );

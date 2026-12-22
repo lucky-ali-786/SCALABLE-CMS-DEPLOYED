@@ -11,7 +11,7 @@ export default function CompareSlider({
   value,
   onPositionChange,
   onThemeShift,
-  slideMode = 'drag', // 'drag' | 'hover'
+  slideMode = 'drag',
   ariaLabel = 'Compare views',
   className = '',
 }) {
@@ -26,7 +26,6 @@ export default function CompareSlider({
 
   const position = typeof value === 'number' ? value : internalPosition;
 
-  // Smooth spring position for buttery programmatic transitions; snaps instantly during drag
   const smoothPosition = useSpring(position, {
     stiffness: 280,
     damping: 30,
@@ -35,7 +34,6 @@ export default function CompareSlider({
   const clipPathMV = useTransform(smoothPosition, (p) => `inset(0 ${100 - p}% 0 0)`);
   const leftPercentMV = useTransform(smoothPosition, (p) => `${p}%`);
 
-  // Velocity-driven curve bend for the divider line
   const curveBend = useSpring(0, { stiffness: 320, damping: 20 });
 
   useEffect(() => {
@@ -54,7 +52,6 @@ export default function CompareSlider({
     onPositionChange?.(clamped);
 
     if (onThemeShift) {
-      // Position >= 50 means more Dark pane visible; < 50 means more Light pane visible
       const nextTheme = clamped < 50 ? 'light' : 'dark';
       if (nextTheme !== lastThemeRef.current) {
         lastThemeRef.current = nextTheme;
@@ -154,7 +151,6 @@ export default function CompareSlider({
       onPointerLeave={slideMode === 'hover' ? handlePointerUp : undefined}
       className={`relative w-full overflow-hidden rounded-2xl border border-[#222228] bg-[#121216] select-none touch-none cursor-ew-resize ${className}`}
     >
-      {/* Right (base) layer — Warm Light Paper */}
       <div
         data-theme-lock="light"
         className="w-full h-full transition-[filter] duration-100"
@@ -163,7 +159,6 @@ export default function CompareSlider({
         {rightContent}
       </div>
 
-      {/* Left (clipped) layer — Obsidian Dark */}
       <motion.div
         data-theme-lock="dark"
         className="absolute inset-0 pointer-events-none transition-[filter] duration-100"
@@ -175,7 +170,6 @@ export default function CompareSlider({
         {leftContent}
       </motion.div>
 
-      {/* Top-left label (locked dark) */}
       <div
         data-theme-lock="dark"
         className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-20 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-[#0A0A0C]/95 border border-[#222228] text-[10px] sm:text-[11px] font-mono text-[#F4F4F5] tracking-tight whitespace-nowrap shadow-sm"
@@ -183,7 +177,6 @@ export default function CompareSlider({
         {leftLabel}
       </div>
 
-      {/* Top-right label (locked light) */}
       <div
         data-theme-lock="light"
         className="pointer-events-none absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-[#FAF9F6]/95 border border-[#E4E2DC] text-[10px] sm:text-[11px] font-mono text-[#18181B] tracking-tight whitespace-nowrap shadow-sm"
@@ -191,7 +184,6 @@ export default function CompareSlider({
         {rightLabel}
       </div>
 
-      {/* Velocity-bending divider line + particle spray + accessible slider handle */}
       <motion.div
         role="slider"
         tabIndex={0}
@@ -208,7 +200,6 @@ export default function CompareSlider({
         style={{ left: leftPercentMV }}
         className="absolute top-0 bottom-0 z-30 -translate-x-1/2 flex items-center justify-center focus-visible:outline-none"
       >
-        {/* Dynamic velocity-bending divider SVG */}
         <motion.svg
           aria-hidden="true"
           viewBox="0 0 60 100"
@@ -239,7 +230,6 @@ export default function CompareSlider({
           />
         </motion.svg>
 
-        {/* Micro particles spraying off handle during fast drag */}
         {!prefersReduced &&
           sparks.map((spark) => (
             <motion.span
@@ -257,7 +247,6 @@ export default function CompareSlider({
             />
           ))}
 
-        {/* Tactile circular handle */}
         <motion.div
           data-theme-lock="dark"
           animate={

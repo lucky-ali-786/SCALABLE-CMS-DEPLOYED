@@ -172,7 +172,6 @@ function Comment({ postId, postAuthorId, onCountChange }) {
         isLoading={confirmModal.isLoading}
       />
 
-      {/* Discussion Header */}
       <div className="flex items-center gap-3 mb-6">
         <h2 className="font-serif-display text-2xl text-[#F4F4F5]">Discussion</h2>
         <span className="font-mono text-xs tabular-nums text-[#71717A]">
@@ -180,7 +179,6 @@ function Comment({ postId, postAuthorId, onCountChange }) {
         </span>
       </div>
 
-      {/* Auto-Expanding Comment Composer */}
       {userData ? (
         <form onSubmit={handleAddComment} className="mb-8">
           <div className="rounded-xl border transition-colors focus-within:border-[#E85D3F] bg-[#121216] border-[#222228]">
@@ -223,7 +221,6 @@ function Comment({ postId, postAuthorId, onCountChange }) {
         </div>
       )}
 
-      {/* Hairline-Separated Comments List */}
       <div>
         {loading ? (
           <div>

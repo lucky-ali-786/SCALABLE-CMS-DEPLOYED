@@ -14,13 +14,21 @@ export default function Footers() {
   const currentYear = new Date().getFullYear();
   const loggedIn = useSelector((state) => state.auth?.status);
 
-  const footerLinks = [
-    { name: 'All Stories', to: '/all-posts' },
-    { name: 'Trending', to: '/trendingposts' },
-    { name: 'Write', to: loggedIn ? '/add-post' : '/signup' },
-    { name: 'About', to: '/about' },
-    { name: loggedIn ? 'Profile' : 'Sign In', to: loggedIn ? '/dashboard' : '/login' },
-  ];
+  const footerLinks = loggedIn
+    ? [
+        { name: 'Stories', to: '/all-posts' },
+        { name: 'Trending', to: '/trendingposts' },
+        { name: 'My Posts', to: '/dashboard' },
+        { name: 'About', to: '/about' },
+        { name: 'Write', to: '/add-post' },
+      ]
+    : [
+        { name: 'Stories', to: '/all-posts' },
+        { name: 'Trending', to: '/trendingposts' },
+        { name: 'About', to: '/about' },
+        { name: 'Write', to: '/signup' },
+        { name: 'Sign In', to: '/login' },
+      ];
 
   const iconLinks = [
     { label: 'Editorial Feed', to: '/all-posts', Icon: Rss },
@@ -32,7 +40,6 @@ export default function Footers() {
   return (
     <footer className="relative overflow-hidden bg-[#0A0A0C] border-t border-[#222228]">
       <div className="w-full px-4 sm:px-10 lg:px-14 pt-12 sm:pt-20 pb-8">
-        {/* Centered Logo & Editorial Identity */}
         <div className="flex flex-col items-center text-center">
           <Link
             to="/"
@@ -51,7 +58,6 @@ export default function Footers() {
             </DotMatrixButton>
           </div>
 
-          {/* Centered Horizontal Navigation Row */}
           <nav
             aria-label="Footer navigation"
             className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
@@ -68,10 +74,8 @@ export default function Footers() {
           </nav>
         </div>
 
-        {/* Crisp Dashed Editorial Divider */}
         <div className="w-full border-t border-dashed border-[#222228] my-10" />
 
-        {/* Balanced Bottom Metadata + Icon Links */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#71717A]">
           <p>© {currentYear} Nexus Publishing. All rights reserved.</p>
 
@@ -82,7 +86,7 @@ export default function Footers() {
                 to={item.to}
                 aria-label={item.label}
                 title={item.label}
-                className="w-9 h-9 rounded-full border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5"
+                className="w-9 h-9 rounded-full border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] flex items-center justify-center transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-0.5"
               >
                 {React.createElement(item.Icon, { size: 16, weight: 'regular' })}
               </Link>
@@ -91,7 +95,6 @@ export default function Footers() {
         </div>
       </div>
 
-      {/* Subtle Architectural Watermark Wordmark */}
       <div
         aria-hidden="true"
         className="select-none pointer-events-none text-center overflow-hidden pt-2 -mb-5 sm:-mb-8"

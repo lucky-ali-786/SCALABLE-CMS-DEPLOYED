@@ -9,7 +9,6 @@ import {
 } from 'framer-motion';
 import { PenNib } from '@phosphor-icons/react';
 
-// Crisp 5x5 white dot-matrix right arrow (matches reference video: luminous white dots on warm yellow)
 const ARROW_POINTS = new Set([
   '0-2',
   '1-3',
@@ -19,7 +18,7 @@ const ARROW_POINTS = new Set([
 ]);
 
 const TILE_SIZE = 32;
-const OUTER_PAD = 6; // p-1.5 = 6px
+const OUTER_PAD = 6;
 
 const DotMatrixSvg = () => (
   <svg
@@ -66,7 +65,6 @@ export default function DotMatrixButton({
 
   const isActive = hovered && !disabled;
 
-  // Measure actual button width reactively so the rolling tile travels exact left <-> right distance
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
@@ -92,7 +90,6 @@ export default function DotMatrixButton({
     return () => window.removeEventListener('resize', measure);
   }, [children, fullWidth, widthMV]);
 
-  // Single normalized progress driver (0 = resting left, 1 = hovered right)
   const progress = useMotionValue(0);
 
   useEffect(() => {
@@ -108,7 +105,6 @@ export default function DotMatrixButton({
     return () => controls.stop();
   }, [isActive, prefersReduced, progress]);
 
-  // Rolling tile position (left -> right) and full 360deg clockwise / counter-clockwise roll
   const tileX = useTransform([progress, widthMV], ([p, w]) => {
     const travel = Math.max(0, w - TILE_SIZE - OUTER_PAD * 2);
     return p * travel;
@@ -116,7 +112,6 @@ export default function DotMatrixButton({
 
   const tileRotate = useTransform(progress, (p) => (prefersReduced ? 0 : p * 360));
 
-  // Background wipe edge stays locked dead-center under the rolling tile
   const wipeWidth = useTransform([progress, widthMV], ([p, w]) => {
     if (p <= 0.004) return 0;
     if (p >= 0.996) return w;
@@ -124,23 +119,20 @@ export default function DotMatrixButton({
     return OUTER_PAD + TILE_SIZE / 2 + p * travel;
   });
 
-  // Text smoothly glides left by 32px so left/right padding mirrors symmetrically (50/18 <-> 18/50)
   const textX = useTransform(progress, (p) => -p * 32);
 
-  const sharedClasses = `group relative overflow-hidden rounded-xl bg-[#0B0B0E] border transition-colors duration-200 inline-flex items-center h-[46px] p-1.5 font-sans font-medium text-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E85D3F] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-    isActive ? 'border-[#3F3F48]' : 'border-[#26262E]'
+  const sharedClasses = `group relative overflow-hidden rounded-xl bg-[#0A0A0C] border transition-colors duration-200 inline-flex items-center h-[46px] p-1.5 font-sans font-medium text-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E85D3F] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+    isActive ? 'border-[#32323C]' : 'border-[#222228]'
   } ${fullWidth ? 'w-full' : ''} ${className}`;
 
   const innerContent = (
     <>
-      {/* Left-to-right background fill wipe painted directly behind the rolling tile */}
       <motion.span
         aria-hidden="true"
         style={{ width: wipeWidth }}
-        className="pointer-events-none absolute inset-y-0 left-0 bg-[#2C2C31] z-0"
+        className="pointer-events-none absolute inset-y-0 left-0 bg-[#18181D] z-0"
       />
 
-      {/* Single Rolling Square Tile (flips face & rolls 360deg left <-> right on top of text) */}
       <motion.span
         aria-hidden="true"
         style={{
@@ -160,7 +152,6 @@ export default function DotMatrixButton({
         )}
       </motion.span>
 
-      {/* Label text sliding smoothly left <-> right */}
       <motion.span
         style={{ x: textX }}
         className="relative z-10 pl-[44px] pr-3 tracking-[-0.01em] text-[#FFFFFF] select-none"

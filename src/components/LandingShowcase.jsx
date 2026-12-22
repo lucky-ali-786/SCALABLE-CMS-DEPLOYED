@@ -6,7 +6,7 @@ import DotMatrixButton from './ui/DotMatrixButton.jsx';
 import CompareSlider from './ui/CompareSlider.jsx';
 import BentoShowcaseGrid from './BentoShowcaseGrid.jsx';
 import TestimonialsMarqueeGrid from './TestimonialsMarqueeGrid.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { useTheme } from '../context/useTheme.js';
 
 function ArticleSurfaceMock({ mode }) {
   const isPaper = mode === 'paper';
@@ -85,7 +85,6 @@ export default function LandingShowcase({ onOpenPalette }) {
 
   return (
     <div className="bg-[#0A0A0C] text-[#F4F4F5]">
-      {/* Focused Editorial Hero */}
       <section className="w-full px-4 sm:px-10 lg:px-14 pt-10 sm:pt-20 pb-14 sm:pb-20">
         <div className="text-center max-w-[820px] mx-auto">
           <motion.div
@@ -118,7 +117,7 @@ export default function LandingShowcase({ onOpenPalette }) {
             </DotMatrixButton>
             <Link
               to="/all-posts"
-              className="group h-[46px] px-5 rounded-xl border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-sm font-medium text-[#F4F4F5] inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5"
+              className="group h-[46px] px-5 rounded-xl border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-sm font-medium text-[#F4F4F5] inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5"
             >
               <BookOpenText size={16} />
               <span>Browse Stories</span>
@@ -127,7 +126,6 @@ export default function LandingShowcase({ onOpenPalette }) {
           </motion.div>
         </div>
 
-        {/* Live Interactive CompareSlider that shifts the whole application theme */}
         <motion.div {...reveal(0.24)} className="mt-12 sm:mt-16">
           <div className="mb-3.5 sm:mb-4">
             <h2 className="font-serif-display text-lg sm:text-2xl text-[#F4F4F5]">
@@ -149,10 +147,8 @@ export default function LandingShowcase({ onOpenPalette }) {
         </motion.div>
       </section>
 
-      {/* 6-Card Feature Bento Grid */}
       <BentoShowcaseGrid onOpenPalette={onOpenPalette} />
 
-      {/* Dual-Row Testimonials Marquee Grid */}
       <TestimonialsMarqueeGrid />
     </div>
   );

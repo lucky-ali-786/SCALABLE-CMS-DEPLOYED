@@ -37,7 +37,6 @@ function AppShell() {
       });
   }, [dispatch]);
 
-  // Populate Command Palette strictly from database posts
   useEffect(() => {
     getAllPosts()
       .then((res) => {
@@ -52,7 +51,6 @@ function AppShell() {
       });
   }, [location.pathname]);
 
-  // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

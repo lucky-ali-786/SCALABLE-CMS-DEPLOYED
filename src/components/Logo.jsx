@@ -54,7 +54,6 @@ export default function Logo({ className = '', size = 'md', showMark = true }) {
             hovered ? 'border-[#E85D3F]/65' : 'border-[#222228]'
           } text-[#F4F4F5] flex items-center justify-center shrink-0 transition-colors duration-200 shadow-sm`}
         >
-          {/* Subtle diagonal sheen sweep on hover */}
           {!prefersReduced && (
             <motion.span
               aria-hidden="true"
@@ -73,28 +72,24 @@ export default function Logo({ className = '', size = 'md', showMark = true }) {
             xmlns="http://www.w3.org/2000/svg"
             className="block relative z-10 overflow-visible"
           >
-            {/* Architectural left editorial pillar */}
             <motion.path
               d="M4.5 19.5V4.5H7.75V19.5H4.5Z"
               fill="currentColor"
               animate={!prefersReduced && hovered ? { y: -0.75 } : { y: 0 }}
               transition={spring}
             />
-            {/* Interlocking diagonal ribbon connecting pillars */}
             <motion.path
               d="M4.5 4.5H8.05L19.5 19.5H15.95L4.5 4.5Z"
               fill="currentColor"
               animate={!prefersReduced && hovered ? { x: 0.35 } : { x: 0 }}
               transition={spring}
             />
-            {/* Right lower pillar anchoring the ribbon */}
             <motion.path
               d="M16.25 10.75H19.5V19.5H16.25V10.75Z"
               fill="currentColor"
               animate={!prefersReduced && hovered ? { y: 0.75 } : { y: 0 }}
               transition={spring}
             />
-            {/* Signature terracotta keystone mark with spring lift on hover */}
             <motion.path
               d="M16.25 4.5H19.5V8.15H16.25V4.5Z"
               fill={hovered ? '#F26D50' : '#E85D3F'}

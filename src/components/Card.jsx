@@ -149,9 +149,7 @@ const Card = ({
   return (
     <article className="group py-5 sm:py-7 border-b border-[#222228] transition-colors">
       <div className="flex items-start justify-between gap-3.5 sm:gap-7">
-        {/* Main Editorial Column */}
         <div className="flex-1 min-w-0">
-          {/* Unboxed Author + Metadata Line */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs mb-2">
             <span
               aria-hidden="true"
@@ -176,7 +174,6 @@ const Card = ({
             )}
           </div>
 
-          {/* Newsreader Title & 2-Line Excerpt */}
           <Link to={`/post/${_id}`} className="block focus-visible:outline-2 focus-visible:outline-[#E85D3F] rounded">
             <h2 className="font-serif-display text-lg sm:text-[23px] font-medium text-[#F4F4F5] group-hover:text-[#E85D3F] transition-colors leading-[1.22] mb-1.5 sm:mb-2 line-clamp-2 break-words">
               {title}
@@ -188,7 +185,6 @@ const Card = ({
             )}
           </Link>
 
-          {/* Action Row */}
           <div className="flex items-center justify-between gap-4 pt-1">
             <div className="flex items-center gap-4">
               <button
@@ -197,7 +193,7 @@ const Card = ({
                 disabled={isLoadingLike}
                 aria-label={isLiked ? `Unlike ${title}` : `Like ${title}`}
                 aria-pressed={isLiked}
-                className={`inline-flex items-center gap-1.5 text-xs font-mono tabular-nums transition-all active:scale-95 ${
+                className={`inline-flex items-center gap-1.5 text-xs font-mono tabular-nums transition-[color,transform] active:scale-95 ${
                   isLiked
                     ? 'text-[#E85D3F]'
                     : 'text-[#71717A] hover:text-[#F4F4F5]'
@@ -240,7 +236,6 @@ const Card = ({
           </div>
         </div>
 
-        {/* Optional 16:10 Cover Thumbnail */}
         {featuredImage && (
           <Link
             to={`/post/${_id}`}

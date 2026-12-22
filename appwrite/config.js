@@ -128,13 +128,12 @@ export const scheduledpost = async (payload) => {
   }
 }
 
-// Added the generateBlog API call for the frontend
 export const generateBlog = async (topic) => {
   try {
     const res = await api.post(`${API_BASE}/generate-blog`, { topic });
     return {
       success: true,
-      data: res.data.data.content, // Extracts the actual markdown text returned from the backend
+      data: res.data.data.content,
     };
   } catch (err) {
     return {

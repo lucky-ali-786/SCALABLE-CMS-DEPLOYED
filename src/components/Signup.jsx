@@ -5,7 +5,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import TurnstileWidget from './TurnstileWidget.jsx';
 import { WarningCircle } from '@phosphor-icons/react';
 import { sendotp } from '../../appwrite/auth.js';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { useTheme } from '../context/useTheme.js';
 import { isValidEmail } from '../utils/editorialUtils.js';
 import Button from './Button.jsx';
 import Input from './Input.jsx';

@@ -58,13 +58,6 @@
   }
 }
 
-/* =====================================================================
-   WHOLE-APP LIGHT THEME MAPPING
-   When html[data-theme="light"] is active (e.g., via CompareSlider shift
-   or Theme Toggle), remap editorial dark surface/border/ink utilities
-   cleanly across the entire application while excluding theme-locked
-   preview panes ([data-theme-lock]).
-   ===================================================================== */
 html[data-theme="light"] .bg-\[\#0A0A0C\]:not([data-theme-lock="dark"]):not([data-theme-lock="dark"] *) {
   background-color: #FAF9F6;
 }
@@ -144,7 +137,6 @@ html[data-theme="light"] .bg-\[\#EF4444\].text-\[\#F4F4F5\] {
   text-wrap: balance;
 }
 
-/* Editorial article prose styling for Dark Obsidian and Warm Paper modes */
 .nexus-prose {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 1rem;
@@ -275,7 +267,7 @@ html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) code:not(p
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.84rem;
   line-height: 1.65;
-  color: #E4E4E7;
+  color: #D4D4D8;
 }
 
 .nexus-prose img {
@@ -302,7 +294,6 @@ html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) hr {
   border-top-color: #E4E2DC;
 }
 
-/* Infinite Testimonials Marquee Grid Keyframes */
 @keyframes nexus-marquee-left {
   0% {
     transform: translate3d(0, 0, 0);
@@ -340,7 +331,6 @@ html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) hr {
   animation-play-state: paused;
 }
 
-/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -359,7 +349,6 @@ html[data-theme="light"] .nexus-prose:not([data-theme-lock="dark"] *) hr {
   background: var(--nx-border-strong);
 }
 
-/* Hide scrollbars cleanly for horizontal topic pills */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

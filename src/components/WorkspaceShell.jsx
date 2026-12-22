@@ -15,7 +15,7 @@ import Logo from './Logo.jsx';
 import Logoutbtn from './Logoutbtn.jsx';
 import DotMatrixButton from './ui/DotMatrixButton.jsx';
 import { calculateReadingTime } from '../utils/editorialUtils.js';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { useTheme } from '../context/useTheme.js';
 
 export default function WorkspaceShell({
   children,
@@ -48,7 +48,6 @@ export default function WorkspaceShell({
 
   return (
     <div className="min-h-screen bg-[#0A0A0C] text-[#F4F4F5] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 transition-colors duration-200">
-      {/* Mobile Top Workspace Header */}
       <header className="md:hidden sticky top-0 z-40 h-14 px-4 bg-[#0A0A0C]/92 backdrop-blur-md border-b border-[#222228] flex items-center justify-between gap-3">
         <Link to="/" className="shrink-0">
           <Logo size="sm" />
@@ -76,7 +75,6 @@ export default function WorkspaceShell({
       </header>
 
       <div className="w-full flex">
-        {/* Left Sticky Rail (flush left edge, 260px xl, 216px lg, 72px slim icon rail md) */}
         <aside
           aria-label="Workspace navigation"
           className="hidden md:flex flex-col justify-between sticky top-0 h-screen md:w-[72px] lg:w-[216px] xl:w-[260px] shrink-0 px-3 lg:px-4 xl:px-6 py-6 border-r border-[#222228]"
@@ -100,7 +98,7 @@ export default function WorkspaceShell({
                     key={item.label}
                     to={item.to}
                     aria-label={item.label}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-[border-color,background-color,color,transform] duration-150 ${
                       active
                         ? 'bg-[#121216] text-[#F4F4F5] border border-[#222228]'
                         : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#121216]/70 hover:translate-x-0.5 border border-transparent'
@@ -113,7 +111,6 @@ export default function WorkspaceShell({
               })}
             </nav>
 
-            {/* Primary Write CTA */}
             <div className="pt-2">
               <div className="hidden lg:block">
                 <DotMatrixButton to={loggedIn ? '/add-post' : '/login'} fullWidth>
@@ -130,7 +127,6 @@ export default function WorkspaceShell({
             </div>
           </div>
 
-          {/* Bottom Controls: Theme Toggle + Compact User Menu */}
           <div className="space-y-3 pt-4 border-t border-[#222228]">
             <button
               type="button"
@@ -182,7 +178,6 @@ export default function WorkspaceShell({
           </div>
         </aside>
 
-        {/* Center Main Column (expands fluidly to eliminate side gaps) */}
         <div
           className={`flex-1 min-w-0 ${
             hideRightRail ? '' : 'lg:border-r lg:border-[#222228]'
@@ -191,13 +186,11 @@ export default function WorkspaceShell({
           {children}
         </div>
 
-        {/* Right Quiet Discovery Rail (flush right edge, 280px lg, 340px xl+) */}
         {!hideRightRail && (
           <aside
             aria-label="Discovery rail"
             className="hidden lg:block lg:w-[280px] xl:w-[340px] shrink-0 px-5 xl:px-7 py-6 sticky top-0 h-screen overflow-y-auto"
           >
-            {/* Pill Search Input (Cmd+K) */}
             <button
               type="button"
               onClick={onOpenPalette}
@@ -212,7 +205,6 @@ export default function WorkspaceShell({
               </kbd>
             </button>
 
-            {/* Numbered 01 / 02 / 03 Trending Stories (Database Only) */}
             <div className="pt-2">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-mono text-[11px] text-[#71717A] inline-flex items-center gap-1.5">
@@ -273,7 +265,6 @@ export default function WorkspaceShell({
         )}
       </div>
 
-      {/* Compact Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 min-h-[60px] pb-[env(safe-area-inset-bottom)] bg-[#0A0A0C]/95 backdrop-blur-md border-t border-[#222228] grid grid-cols-5 items-center px-1"

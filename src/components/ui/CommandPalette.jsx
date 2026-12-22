@@ -87,7 +87,6 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xl bg-[#121216] border border-[#222228] rounded-2xl overflow-hidden"
           >
-            {/* Search input row */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#222228]">
               <MagnifyingGlass size={18} className="text-[#71717A] shrink-0" />
               <input
@@ -112,9 +111,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
               </button>
             </div>
 
-            {/* Results */}
             <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#222228]">
-              {/* Stories */}
               <div className="p-2">
                 <div className="px-2.5 py-1.5 flex items-center justify-between text-[11px] font-mono text-[#71717A]">
                   <span>Stories</span>
@@ -168,7 +165,6 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                 )}
               </div>
 
-              {/* Quick action */}
               <div className="p-2 flex items-center justify-between text-xs text-[#71717A] px-4 py-2.5 bg-[#0A0A0C]/60">
                 <button
                   type="button"

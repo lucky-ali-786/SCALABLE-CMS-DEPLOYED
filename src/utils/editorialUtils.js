@@ -1,4 +1,3 @@
-// Pure editorial helpers for reading time, pacing buckets, excerpts, search, OTP parsing, and writing assistance.
 
 export const READING_PACING_STOPS = [
   { id: 'all', label: 'All Lengths', shortLabel: 'All', minMinutes: 0, maxMinutes: Infinity },
@@ -232,7 +231,7 @@ export async function copyTextSafely(text = '') {
       return true;
     }
   } catch {
-    // Fallback below when Clipboard API is blocked by permissions or insecure context
+    void 0;
   }
   try {
     if (typeof document !== 'undefined') {

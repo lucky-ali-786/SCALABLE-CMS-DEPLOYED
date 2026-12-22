@@ -147,7 +147,6 @@ const VerifyOtp = () => {
           )}
 
           <form onSubmit={verifyOtp}>
-            {/* Segmented 6-box monospace OTP input */}
             <div
               className="grid grid-cols-6 gap-2 sm:gap-2.5 mb-6"
               aria-label="6-digit verification code"
@@ -181,7 +180,6 @@ const VerifyOtp = () => {
             </Button>
           </form>
 
-          {/* Resend Cooldown */}
           <div className="mt-5 pt-5 border-t border-[#222228] flex items-center justify-between text-xs">
             <span className="text-[#71717A]">Didn&rsquo;t receive a code?</span>
             {cooldown > 0 ? (

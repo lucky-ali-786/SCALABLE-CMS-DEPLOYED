@@ -1,12 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ThemeContext } from './useTheme.js';
 
 const THEME_STORAGE_KEY = 'nexus_app_theme';
-
-const ThemeContext = createContext({
-  theme: 'dark',
-  setTheme: () => {},
-  toggleTheme: () => {},
-});
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
@@ -14,7 +9,7 @@ export function ThemeProvider({ children }) {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === 'light' || saved === 'dark') return saved;
     } catch {
-      // Ignore storage error
+      return 'dark';
     }
     return 'dark';
   });
@@ -28,7 +23,7 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
-      // Ignore storage error
+      void 0;
     }
   }, [theme]);
 
@@ -47,9 +42,4 @@ export function ThemeProvider({ children }) {
       {children}
     </ThemeContext.Provider>
   );
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function useTheme() {
-  return useContext(ThemeContext);
 }

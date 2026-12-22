@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { TESTIMONIALS } from '../data/editorialStories.js';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { useTheme } from '../context/useTheme.js';
 
 function TestimonialCard({ item }) {
   const prefersReduced = useReducedMotion();
@@ -58,9 +58,7 @@ export default function TestimonialsMarqueeGrid() {
         </div>
       </div>
 
-      {/* Dual-row opposite-direction marquee grid with soft edge masks */}
       <div className="relative space-y-4">
-        {/* Soft left & right edge fade masks */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-7 sm:w-28 z-10"
@@ -72,7 +70,6 @@ export default function TestimonialsMarqueeGrid() {
           style={{ background: edgeGradientRight }}
         />
 
-        {/* Row 1 — glides left */}
         <div className="nexus-marquee-group overflow-hidden py-1">
           <div className="nexus-marquee-track-left gap-4 pr-4">
             {[...rowOne, ...rowOne].map((item, idx) => (
@@ -81,7 +78,6 @@ export default function TestimonialsMarqueeGrid() {
           </div>
         </div>
 
-        {/* Row 2 — glides right at differential speed */}
         <div className="nexus-marquee-group overflow-hidden py-1">
           <div className="nexus-marquee-track-right gap-4 pr-4">
             {[...rowTwo, ...rowTwo].map((item, idx) => (

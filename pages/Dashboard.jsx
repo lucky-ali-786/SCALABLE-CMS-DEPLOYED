@@ -27,7 +27,7 @@ const Dashboard = () => {
   const [likedPostIds, setLikedPostIds] = useState([]);
   const [comments, setComments] = useState([]);
   const [currentUser, setCurrentUser] = useState(reduxUser || null);
-  const [activeTab, setActiveTab] = useState('published'); // 'published' | 'drafts' | 'liked' | 'comments'
+  const [activeTab, setActiveTab] = useState('published');
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [loadingComments, setLoadingComments] = useState(true);
 
@@ -86,7 +86,6 @@ const Dashboard = () => {
 
   return (
     <WorkspaceShell stories={allPosts} onOpenPalette={outletContext.openPalette}>
-      {/* Clean Banner-Free Editorial Profile Header */}
       <header className="px-4 sm:px-7 pt-7 sm:pt-10 pb-6 sm:pb-8 border-b border-[#222228]">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#121216] border border-[#32323C] flex items-center justify-center font-serif-display text-xl sm:text-2xl text-[#F4F4F5] shrink-0">
@@ -119,7 +118,6 @@ const Dashboard = () => {
           {user.name || 'Independent Writer'}
         </h1>
 
-        {/* Monospace stats */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[#71717A] tabular-nums">
           <span className="text-[#F4F4F5]">
             {publishedStories.length} {publishedStories.length === 1 ? 'Story' : 'Stories'}
@@ -137,7 +135,6 @@ const Dashboard = () => {
         </div>
       </header>
 
-      {/* Underlined Editorial Tabs */}
       <div className="px-4 sm:px-7 border-b border-[#222228]">
         <div role="tablist" aria-label="Profile sections" className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
@@ -164,7 +161,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Tab Content */}
       <div className="px-4 sm:px-7 pb-16">
         {activeTab === 'published' && (
           loadingPosts ? (

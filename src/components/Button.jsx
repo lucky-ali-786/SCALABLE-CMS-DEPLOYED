@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 function Button({
   children,
   type = 'button',
-  variant = 'primary', // 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant = 'primary',
   className = '',
   disabled = false,
   ...props

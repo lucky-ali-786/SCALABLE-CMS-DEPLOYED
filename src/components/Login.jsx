@@ -7,7 +7,7 @@ import TurnstileWidget from './TurnstileWidget.jsx';
 import { WarningCircle } from '@phosphor-icons/react';
 import { loginUser, getCurrentUser } from '../../appwrite/auth.js';
 import { login as loginAction } from '../store/authSlice.js';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { useTheme } from '../context/useTheme.js';
 import { isValidEmail } from '../utils/editorialUtils.js';
 import Button from './Button.jsx';
 import Input from './Input.jsx';

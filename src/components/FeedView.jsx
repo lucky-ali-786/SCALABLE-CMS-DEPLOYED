@@ -12,7 +12,7 @@ import {
 import Card from './Card.jsx';
 import CompareSlider from './ui/CompareSlider.jsx';
 import { FeedRowSkeleton } from './ui/Skeleton.jsx';
-import { useTheme } from '../context/ThemeContext.jsx';
+import { useTheme } from '../context/useTheme.js';
 import {
   READING_PACING_STOPS,
   filterStoriesByPacing,
@@ -30,7 +30,7 @@ export default function FeedView({
 }) {
   const { theme, setTheme } = useTheme();
   const prefersReduced = useReducedMotion();
-  const [activeTab, setActiveTab] = useState('popular'); // 'popular' | 'latest'
+  const [activeTab, setActiveTab] = useState('popular');
   const [pacing, setPacing] = useState('all');
   const [showControls, setShowControls] = useState(false);
   const [sliderPos, setSliderPos] = useState(theme === 'light' ? 44 : 56);
@@ -69,7 +69,6 @@ export default function FeedView({
 
   return (
     <div>
-      {/* Sticky Translucent Tab Bar */}
       <div className="sticky top-14 md:top-0 z-30 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#222228] px-4 sm:px-7">
         {headingTitle && (
           <div className="pt-4 sm:pt-5 pb-1 flex items-center justify-between gap-3">
@@ -132,9 +131,7 @@ export default function FeedView({
         </div>
       </div>
 
-      {/* Inline Search + Optional CompareSlider Theme & Pace Drawer */}
       <div className="px-4 sm:px-7 py-3.5 border-b border-[#222228] space-y-3.5">
-        {/* Inline search bar */}
         <div className="relative">
           <MagnifyingGlass
             size={15}
@@ -160,7 +157,6 @@ export default function FeedView({
           )}
         </div>
 
-        {/* Collapsible Theme Compare Slider + Read-Time Filter */}
         <AnimatePresence initial={false}>
           {showControls && (
             <motion.div
@@ -250,7 +246,6 @@ export default function FeedView({
         </AnimatePresence>
       </div>
 
-      {/* Feed Rows */}
       <div className="px-4 sm:px-7">
         {loading ? (
           <div>

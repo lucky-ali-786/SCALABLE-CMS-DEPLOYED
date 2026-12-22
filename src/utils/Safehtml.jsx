@@ -79,7 +79,7 @@ const SafeHTML = ({ htmlContent = '', inline = false, paperMode = false, enableC
               <span className="font-mono text-[11px] text-[#71717A]">Snippet</span>
               <CopyCodeButton code={rawCode} />
             </div>
-            <pre className="!my-0 !border-0 !rounded-none !bg-transparent overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#E4E4E7]">
+            <pre className="!my-0 !border-0 !rounded-none !bg-transparent overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-[#D4D4D8]">
               <code>{rawCode}</code>
             </pre>
           </div>

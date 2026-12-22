@@ -60,7 +60,6 @@ function EditorialEditorField({ value, onChange }) {
 
   return (
     <div className="w-full rounded-xl border border-[#222228] bg-[#121216] overflow-hidden focus-within:border-[#32323C] transition-colors">
-      {/* Minimal Editorial Formatting Toolbar */}
       <div
         role="toolbar"
         aria-label="Formatting options"
@@ -83,7 +82,6 @@ function EditorialEditorField({ value, onChange }) {
         })}
       </div>
 
-      {/* Distraction-free Writing Surface */}
       <div className="relative">
         {(!value || value === '<p><br></p>' || value === '<br>') && (
           <div className="pointer-events-none absolute top-5 left-5 text-[#71717A] text-base">

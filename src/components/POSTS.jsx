@@ -37,11 +37,9 @@ const POSTS = ({ posts }) => {
   const [saveState, setSaveState] = useState(posts ? 'Saved' : 'Draft');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Scheduling & publishing controls (always visible, backed by createPost / updatePost / scheduledpost)
   const [scheduledTime, setScheduledTime] = useState('');
   const [isScheduling, setIsScheduling] = useState(false);
 
-  // Writing Assist backed strictly by generateBlog (/posts/api/v1/generate-blog)
   const [showAssist, setShowAssist] = useState(false);
   const [assistTopic, setAssistTopic] = useState('');
   const [generatedDraftHtml, setGeneratedDraftHtml] = useState(null);
@@ -149,7 +147,6 @@ const POSTS = ({ posts }) => {
     }
   };
 
-  // Real backend draft generation (/posts/api/v1/generate-blog)
   const handleGenerateDraft = async () => {
     const topic = (assistTopic || getValues('title') || '').trim();
 
@@ -239,7 +236,6 @@ const POSTS = ({ posts }) => {
       )}
 
       <form onSubmit={handleSubmit(submit)}>
-        {/* Sticky Composer Studio Bar */}
         <header className="sticky top-0 z-30 bg-[#0A0A0C]/92 backdrop-blur-md border-b border-[#222228]">
           <div className="w-full px-3.5 sm:px-10 lg:px-14 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -284,7 +280,6 @@ const POSTS = ({ posts }) => {
                 <span className="hidden sm:inline">{previewMode ? 'Edit' : 'Preview'}</span>
               </button>
 
-              {/* Simple Lightweight Publish Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -302,9 +297,7 @@ const POSTS = ({ posts }) => {
           </div>
         </header>
 
-        {/* Wide Distraction-Free Writing Canvas */}
         <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-10 pt-6 sm:pt-8 pb-20 sm:pb-24 space-y-5 sm:space-y-6">
-          {/* Writing Assist Panel — strictly wired to /posts/api/v1/generate-blog */}
           {showAssist && (
             <section
               aria-label="Draft Generator"
@@ -349,7 +342,6 @@ const POSTS = ({ posts }) => {
                 </PixelPromptButton>
               </div>
 
-              {/* Direct Generated Draft Preview with Apply Option */}
               {generatedDraftHtml && (
                 <div className="space-y-3 pt-3 border-t border-[#222228]">
                   <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -387,7 +379,6 @@ const POSTS = ({ posts }) => {
             </section>
           )}
 
-          {/* Always-Visible Publishing & Schedule Controls (No extra toggle click required) */}
           {!previewMode && (
             <section
               aria-label="Story publishing settings"
@@ -503,7 +494,6 @@ const POSTS = ({ posts }) => {
             </div>
           ) : (
             <>
-              {/* Responsive Drag-and-Drop Cover Image Uploader */}
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -571,7 +561,6 @@ const POSTS = ({ posts }) => {
                 )}
               </div>
 
-              {/* Large Borderless Newsreader Title Input */}
               <div className="pb-3 border-b border-[#222228]">
                 <input
                   type="text"
@@ -587,7 +576,6 @@ const POSTS = ({ posts }) => {
                 )}
               </div>
 
-              {/* Distraction-Free Editorial Body Composer */}
               <RTE
                 name="content"
                 control={control}
