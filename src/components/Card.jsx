@@ -7,6 +7,7 @@ import {
   Check,
 } from '@phosphor-icons/react';
 import { togglelike, mylikes, getlikes } from '../../appwrite/likes.js';
+import { getcommentsbypostid } from '../../appwrite/comment.js';
 import { getUser } from '../../appwrite/auth.js';
 import {
   calculateReadingTime,
@@ -32,6 +33,7 @@ const Card = ({
   readTime,
 }) => {
   const [likeCount, setLikeCount] = useState(likes || 0);
+  const [commentCount, setCommentCount] = useState(commentsCount || 0);
   const [isLiked, setIsLiked] = useState(false);
   const [isLoadingLike, setIsLoadingLike] = useState(false);
   const [resolvedAuthor, setResolvedAuthor] = useState(authorName || '');
@@ -57,12 +59,24 @@ const Card = ({
   }, [userId, authorName]);
 
   useEffect(() => {
+    setCommentCount(commentsCount || 0);
+  }, [commentsCount]);
+
+  useEffect(() => {
     if (!_id) return;
     let active = true;
     getlikes(_id)
       .then((res) => {
         if (active && res.success && typeof res.data?.data === 'number') {
           setLikeCount(res.data.data);
+        }
+      })
+      .catch(() => {});
+
+    getcommentsbypostid(_id)
+      .then((res) => {
+        if (active && res.success && Array.isArray(res.data?.data)) {
+          setCommentCount(res.data.data.length);
         }
       })
       .catch(() => {});
@@ -199,7 +213,7 @@ const Card = ({
                 className="inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-[#71717A] hover:text-[#F4F4F5] transition-colors"
               >
                 <ChatCircle size={18} weight="regular" />
-                <span>{commentsCount}</span>
+                <span>{commentCount}</span>
               </Link>
             </div>
 
