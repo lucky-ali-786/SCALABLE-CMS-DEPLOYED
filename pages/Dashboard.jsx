@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
@@ -7,11 +7,12 @@ import {
   ChatCircleText,
   Heart,
   ArrowsClockwise,
+  WarningCircle,
 } from '@phosphor-icons/react';
 import { myposts, getAllPosts } from '../appwrite/config.js';
 import { getmycomments } from '../appwrite/comment.js';
 import { mylikes } from '../appwrite/likes.js';
-import { getCurrentUser } from '../appwrite/auth.js';
+import { NETWORK_ERROR_MESSAGE } from '../src/utils/requestGuard.js';
 import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
 import Card from '../src/components/Card.jsx';
 import Logoutbtn from '../src/components/Logoutbtn.jsx';
@@ -26,26 +27,50 @@ const Dashboard = () => {
   const [allPosts, setAllPosts] = useState([]);
   const [likedPostIds, setLikedPostIds] = useState([]);
   const [comments, setComments] = useState([]);
-  const [currentUser, setCurrentUser] = useState(reduxUser || null);
   const [activeTab, setActiveTab] = useState('published');
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [loadingComments, setLoadingComments] = useState(true);
+  const [postsError, setPostsError] = useState(null);
+  const mountedRef = useRef(true);
 
-  const loadDashboardData = async () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const loadDashboardData = useCallback(async (force = false) => {
     setLoadingPosts(true);
     setLoadingComments(true);
+    setPostsError(null);
     try {
-      const [userRes, myPostsRes, allPostsRes, commentsRes, likesRes] = await Promise.all([
-        getCurrentUser().catch(() => ({ success: false })),
-        myposts().catch(() => ({ success: false })),
-        getAllPosts().catch(() => ({ success: false })),
+      const [myPostsRes, allPostsRes, commentsRes, likesRes] = await Promise.all([
+        myposts().catch(() => ({ success: false, message: NETWORK_ERROR_MESSAGE })),
+        getAllPosts({ force }).catch(() => ({ success: false, message: NETWORK_ERROR_MESSAGE })),
         getmycomments().catch(() => ({ success: false })),
         mylikes().catch(() => ({ success: false })),
       ]);
 
-      if (userRes.success && userRes.data) setCurrentUser(userRes.data);
+      if (!mountedRef.current) return;
+
       setPosts(myPostsRes.success && Array.isArray(myPostsRes.data) ? myPostsRes.data : []);
       setAllPosts(allPostsRes.success && Array.isArray(allPostsRes.data) ? allPostsRes.data : []);
+
+      const failedRes = !allPostsRes.success
+        ? allPostsRes
+        : !myPostsRes.success
+          ? myPostsRes
+          : null;
+
+      if (failedRes) {
+        setPostsError({
+          message: failedRes.message || NETWORK_ERROR_MESSAGE,
+          status: failedRes.status || 0,
+          isRateLimited: Boolean(failedRes.rateLimited || failedRes.status === 429),
+        });
+      }
+
       setComments(
         commentsRes.success && Array.isArray(commentsRes.data?.data) ? commentsRes.data.data : []
       );
@@ -55,16 +80,18 @@ const Dashboard = () => {
         setLikedPostIds([]);
       }
     } finally {
-      setLoadingPosts(false);
-      setLoadingComments(false);
+      if (mountedRef.current) {
+        setLoadingPosts(false);
+        setLoadingComments(false);
+      }
     }
-  };
-
-  useEffect(() => {
-    loadDashboardData();
   }, []);
 
-  const user = currentUser || reduxUser || { name: 'Independent Writer', email: '' };
+  useEffect(() => {
+    loadDashboardData(false);
+  }, [loadDashboardData]);
+
+  const user = reduxUser || { name: 'Independent Writer', email: '' };
   const initials = (user.name || 'W')
     .split(' ')
     .map((p) => p[0])
@@ -95,7 +122,7 @@ const Dashboard = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={loadDashboardData}
+              onClick={() => loadDashboardData(true)}
               disabled={loadingPosts}
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors disabled:opacity-55"
             >
@@ -162,6 +189,33 @@ const Dashboard = () => {
       </div>
 
       <div className="px-4 sm:px-7 pb-16">
+        {postsError && !loadingPosts && (
+          <div
+            role="alert"
+            className={`mt-5 px-4 py-3 rounded-xl bg-[#121216] border flex flex-wrap items-center justify-between gap-3 ${
+              postsError.isRateLimited ? 'border-[#F59E0B]/40' : 'border-[#EF4444]/40'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <WarningCircle
+                size={17}
+                className={postsError.isRateLimited ? 'text-[#F59E0B] shrink-0' : 'text-[#EF4444] shrink-0'}
+              />
+              <span className="text-xs sm:text-sm text-[#D4D4D8] truncate">
+                {postsError.message}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadDashboardData(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181D] hover:bg-[#222228] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] transition-colors shrink-0"
+            >
+              <ArrowsClockwise size={13} />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+
         {activeTab === 'published' && (
           loadingPosts ? (
             <div>

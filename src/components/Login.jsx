@@ -89,7 +89,7 @@ const Login = () => {
         return;
       }
 
-      const me = await getCurrentUser();
+      const me = await getCurrentUser({ force: true });
       if (me.success) {
         dispatch(loginAction(me.data));
         navigate('/');

@@ -8,6 +8,7 @@ import {
   ArrowsClockwise,
   Sun,
   Moon,
+  WarningCircle,
 } from '@phosphor-icons/react';
 import Card from './Card.jsx';
 import CompareSlider from './ui/CompareSlider.jsx';
@@ -22,6 +23,8 @@ import {
 export default function FeedView({
   stories = [],
   loading = false,
+  error = null,
+  onRetry,
   initialQuery = '',
   headingTitle,
   onOpenPalette,
@@ -252,6 +255,39 @@ export default function FeedView({
             <FeedRowSkeleton />
             <FeedRowSkeleton />
             <FeedRowSkeleton />
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            className="py-16 text-center max-w-sm mx-auto"
+          >
+            <div
+              className={`w-11 h-11 rounded-xl bg-[#121216] border flex items-center justify-center mx-auto mb-4 ${
+                error.isRateLimited
+                  ? 'border-[#F59E0B]/40 text-[#F59E0B]'
+                  : 'border-[#EF4444]/40 text-[#EF4444]'
+              }`}
+            >
+              <WarningCircle size={20} />
+            </div>
+            <h2 className="font-serif-display text-2xl text-[#F4F4F5] mb-2">
+              {error.isRateLimited ? 'Please wait a moment' : 'Unable to load stories'}
+            </h2>
+            <p className="text-sm text-[#A1A1AA] mb-6 leading-relaxed">
+              {typeof error === 'string'
+                ? error
+                : error.message || 'Unable to reach the server. Please try again.'}
+            </p>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#121216] hover:bg-[#18181D] border border-[#222228] hover:border-[#32323C] text-xs font-medium text-[#F4F4F5] transition-colors"
+              >
+                <ArrowsClockwise size={14} />
+                <span>Retry</span>
+              </button>
+            )}
           </div>
         ) : visibleStories.length > 0 ? (
           <div>

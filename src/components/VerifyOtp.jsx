@@ -96,7 +96,7 @@ const VerifyOtp = () => {
         return;
       }
 
-      const user = await getCurrentUser();
+      const user = await getCurrentUser({ force: true });
       if (user?.success) {
         dispatch(loginAction(user.data));
         sessionStorage.removeItem('verificationToken');

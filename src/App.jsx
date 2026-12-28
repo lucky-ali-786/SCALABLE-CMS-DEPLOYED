@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -15,12 +15,16 @@ function AppShell() {
   const [loading, setLoading] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteStories, setPaletteStories] = useState([]);
+  const authBootstrappedRef = useRef(false);
 
   const dispatch = useDispatch();
   const loggedIn = useSelector((state) => state.auth?.status);
   const location = useLocation();
 
   useEffect(() => {
+    if (authBootstrappedRef.current) return;
+    authBootstrappedRef.current = true;
+
     getCurrentUser()
       .then((res) => {
         if (res.success && res.data) {
@@ -38,18 +42,24 @@ function AppShell() {
   }, [dispatch]);
 
   useEffect(() => {
+    if (!paletteOpen) return undefined;
+
+    let active = true;
     getAllPosts()
       .then((res) => {
+        if (!active) return;
         if (res.success && Array.isArray(res.data)) {
           setPaletteStories(res.data);
-        } else {
-          setPaletteStories([]);
         }
       })
       .catch(() => {
-        setPaletteStories([]);
+        void 0;
       });
-  }, [location.pathname]);
+
+    return () => {
+      active = false;
+    };
+  }, [paletteOpen]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
