@@ -6,9 +6,9 @@ import {
   ShareNetwork,
   Check,
 } from '@phosphor-icons/react';
-import { togglelike, mylikes, getlikes } from '../../appwrite/likes.js';
-import { getcommentsbypostid } from '../../appwrite/comment.js';
-import { getUser } from '../../appwrite/auth.js';
+import { togglelike, mylikes, getlikes } from '../../api/likes.js';
+import { getcommentsbypostid } from '../../api/comment.js';
+import { getUser } from '../../api/auth.js';
 import {
   calculateReadingTime,
   copyTextSafely,

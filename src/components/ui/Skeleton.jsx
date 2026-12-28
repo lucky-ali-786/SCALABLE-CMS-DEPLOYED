@@ -6,7 +6,7 @@ export function FeedRowSkeleton() {
       <div className="flex items-start justify-between gap-6">
         <div className="flex-1 space-y-3">
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-full bg-[#18181D]" />
+            <div className="w-5 h-5 rounded-full bg-[#171920]" />
             <div className="w-28 h-3 rounded bg-[#18181D]" />
             <div className="w-16 h-3 rounded bg-[#18181D]" />
           </div>

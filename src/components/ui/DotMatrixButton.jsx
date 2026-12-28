@@ -99,7 +99,7 @@ export default function DotMatrixButton({
       return undefined;
     }
     const controls = animate(progress, target, {
-      duration: 0.44,
+      duration: 0.63,
       ease: [0.22, 1, 0.36, 1],
     });
     return () => controls.stop();
@@ -121,7 +121,7 @@ export default function DotMatrixButton({
 
   const textX = useTransform(progress, (p) => -p * 32);
 
-  const sharedClasses = `group relative overflow-hidden rounded-xl bg-[#0A0A0C] border transition-colors duration-200 inline-flex items-center h-[46px] p-1.5 font-sans font-medium text-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E85D3F] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+  const sharedClasses = `group relative overflow-hidden rounded-xl bg-[#0A0A0C] border transition-colors duration-300 inline-flex items-center h-[46px] p-1.5 font-sans font-medium text-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E85D3F] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
     isActive ? 'border-[#32323C]' : 'border-[#222228]'
   } ${fullWidth ? 'w-full' : ''} ${className}`;
 
@@ -139,7 +139,7 @@ export default function DotMatrixButton({
           x: tileX,
           rotate: tileRotate,
         }}
-        className={`pointer-events-none absolute left-1.5 top-1/2 -mt-4 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 z-20 shadow-sm ${
+        className={`pointer-events-none absolute left-1.5 top-1/2 -mt-4 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 z-20 shadow-sm transition-colors duration-300 ${
           isActive
             ? 'bg-[#E85D3F] text-[#FFFFFF]'
             : 'bg-[#F5B800] text-[#FFFFFF]'

@@ -23,15 +23,15 @@ const Input = React.forwardRef(function Input(
         type={type}
         placeholder={placeholder}
         aria-invalid={error ? 'true' : 'false'}
-        className={`w-full px-3.5 py-2.5 bg-[#0A0A0C] border rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] transition-colors duration-150 focus:outline-none focus:border-[#E85D3F] ${
+        className={`w-full h-10 px-3.5 bg-[#0B0C10] border rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#F25F4C]/35 ${
           error
-            ? 'border-[#EF4444] focus:border-[#EF4444]'
-            : 'border-[#222228] hover:border-[#32323C]'
+            ? 'border-[#F87171] focus:border-[#F87171] focus:ring-[#F87171]/35'
+            : 'border-[#222228] hover:border-[#32323C] focus:border-[#F25F4C]'
         } ${className}`}
         {...props}
       />
       {error && (
-        <p className="mt-1.5 text-xs text-[#EF4444] flex items-center gap-1.5" role="alert">
+        <p className="mt-1.5 text-xs text-[#F87171] flex items-center gap-1.5" role="alert">
           <WarningCircle size={14} weight="fill" className="shrink-0" />
           <span>{error}</span>
         </p>

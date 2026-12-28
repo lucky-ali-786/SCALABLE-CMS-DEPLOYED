@@ -8,17 +8,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        serif: ['"Newsreader"', 'Georgia', 'serif'],
         'serif-display': ['"Newsreader"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         obsidian: {
-          DEFAULT: '#0A0A0C',
-          surface: '#121216',
-          hover: '#18181D',
-          border: '#222228',
-          borderHover: '#32323C',
+          DEFAULT: '#090A0D',
+          surface: '#111216',
+          hover: '#171920',
+          well: '#0B0C10',
+          border: 'rgba(255, 255, 255, 0.08)',
+          borderHover: 'rgba(255, 255, 255, 0.14)',
         },
         paper: {
           DEFAULT: '#FAF9F6',
@@ -28,8 +30,8 @@ export default {
           border: '#E4E2DC',
         },
         terracotta: {
-          DEFAULT: '#E85D3F',
-          hover: '#F26D50',
+          DEFAULT: '#F25F4C',
+          hover: '#FF715E',
         },
         signal: {
           DEFAULT: '#F5B800',

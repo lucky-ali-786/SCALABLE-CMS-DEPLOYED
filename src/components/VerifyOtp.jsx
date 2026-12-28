@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { WarningCircle, ArrowClockwise, EnvelopeSimple } from '@phosphor-icons/react';
-import { registerUser, getCurrentUser } from '../../appwrite/auth.js';
+import { registerUser, getCurrentUser } from '../../api/auth.js';
 import { login as loginAction } from '../store/authSlice.js';
 import { parseOtpPaste } from '../utils/editorialUtils.js';
 import Button from './Button.jsx';

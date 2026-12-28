@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -40,6 +41,9 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -62,10 +66,15 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isOpen, matchedStories, selectedIndex, handleSelectStory, onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -73,21 +82,22 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
           animate={{ opacity: 1 }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center pt-[12vh] px-4"
+          className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-label="Search Nexus"
         >
           <motion.div
+            data-theme-lock="dark"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl bg-[#121216] border border-[#222228] rounded-2xl overflow-hidden"
+            className="w-full max-w-xl bg-[#111216] border border-white/10 shadow-2xl rounded-2xl overflow-hidden"
           >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#222228]">
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
               <MagnifyingGlass size={18} className="text-[#71717A] shrink-0" />
               <input
                 ref={inputRef}
@@ -130,7 +140,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                           onClick={() => handleSelectStory(story)}
                           onMouseEnter={() => setSelectedIndex(idx)}
                           className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${
-                            isActive ? 'bg-[#18181D] text-[#F4F4F5]' : 'text-[#A1A1AA] hover:bg-[#18181D]'
+                            isActive ? 'bg-[#171920] text-[#F4F4F5]' : 'text-[#A1A1AA] hover:bg-[#171920]'
                           }`}
                         >
                           <div className="min-w-0">
@@ -149,7 +159,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                           <ArrowRight
                             size={15}
                             className={`shrink-0 transition-opacity ${
-                              isActive ? 'opacity-100 text-[#E85D3F]' : 'opacity-0'
+                              isActive ? 'opacity-100 text-[#F25F4C]' : 'opacity-0'
                             }`}
                           />
                         </button>
@@ -165,7 +175,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
                 )}
               </div>
 
-              <div className="p-2 flex items-center justify-between text-xs text-[#71717A] px-4 py-2.5 bg-[#0A0A0C]/60">
+              <div className="p-2 flex items-center justify-between text-xs text-[#71717A] px-4 py-2.5 bg-[#0B0C10]">
                 <button
                   type="button"
                   onClick={() => {
@@ -183,6 +193,7 @@ export default function CommandPalette({ isOpen, onClose, stories = [] }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

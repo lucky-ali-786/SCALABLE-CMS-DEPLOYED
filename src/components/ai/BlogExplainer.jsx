@@ -8,7 +8,7 @@ import {
   Sparkle,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { aiService } from '../../../appwrite/aiService.js';
+import { aiService } from '../../../api/aiService.js';
 import {
   getCachedExplanation,
   saveCachedExplanation,
@@ -240,7 +240,7 @@ export default function BlogExplainer({
                 return (
                   <p
                     key={idx}
-                    className="text-sm text-[#D4D4D8] leading-relaxed break-words"
+                    className="text-sm text-[#D4D4D8] leading-[1.7] break-words"
                   >
                     {lines.map((line, lineIdx) => (
                       <React.Fragment key={lineIdx}>
@@ -267,11 +267,11 @@ export default function BlogExplainer({
                   {activeResult.keyTakeaways.map((point, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-sm text-[#D4D4D8] leading-relaxed"
+                      className="flex items-start gap-2.5 text-sm text-[#D4D4D8] leading-[1.7]"
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-2 w-1.5 h-1.5 rounded-full bg-[#E85D3F] shrink-0"
+                        className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#E85D3F] shrink-0"
                       />
                       <span className="break-words">{point}</span>
                     </li>
@@ -285,12 +285,6 @@ export default function BlogExplainer({
               <span>{activeResult.language || language}</span>
               <span aria-hidden="true">·</span>
               <span className="capitalize">{activeResult.depth || selectedDepth.id}</span>
-              {activeResult.modelUsed && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="break-all">{activeResult.modelUsed}</span>
-                </>
-              )}
               {showSavedLocally && (
                 <>
                   <span aria-hidden="true">·</span>

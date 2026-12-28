@@ -13,11 +13,11 @@ function Button({
 
   const variants = {
     primary:
-      'bg-[#E85D3F] hover:bg-[#F26D50] text-[#FFFFFF] border border-transparent',
+      'bg-[#F25F4C] hover:bg-[#FF715E] text-[#FFFFFF] border border-transparent',
     secondary:
-      'bg-[#121216] hover:bg-[#18181D] text-[#F4F4F5] border border-[#222228] hover:border-[#32323C]',
+      'bg-[#111216] hover:bg-[#171920] text-[#F4F4F5] border border-[#222228] hover:border-[#32323C]',
     ghost:
-      'bg-transparent hover:bg-[#18181D] text-[#A1A1AA] hover:text-[#F4F4F5] border border-transparent',
+      'bg-transparent hover:bg-[#171920] text-[#A1A1AA] hover:text-[#F4F4F5] border border-transparent',
     danger:
       'bg-[#EF4444] hover:bg-[#DC2626] text-[#FFFFFF] border border-transparent',
   };
@@ -29,7 +29,7 @@ function Button({
       whileHover={prefersReduced || disabled ? undefined : { y: -1 }}
       whileTap={prefersReduced || disabled ? undefined : { scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#E85D3F] focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F25F4C]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090A0D] disabled:opacity-50 disabled:cursor-not-allowed ${
         variants[variant] || variants.primary
       } ${className}`}
       {...props}

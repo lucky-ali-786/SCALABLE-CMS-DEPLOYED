@@ -9,9 +9,9 @@ import {
   ArrowsClockwise,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { myposts, getAllPosts } from '../appwrite/config.js';
-import { getmycomments } from '../appwrite/comment.js';
-import { mylikes } from '../appwrite/likes.js';
+import { myposts, getAllPosts } from '../api/config.js';
+import { getmycomments } from '../api/comment.js';
+import { mylikes } from '../api/likes.js';
 import { NETWORK_ERROR_MESSAGE } from '../src/utils/requestGuard.js';
 import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
 import Card from '../src/components/Card.jsx';
@@ -162,7 +162,7 @@ const Dashboard = () => {
         </div>
       </header>
 
-      <div className="px-4 sm:px-7 border-b border-[#222228]">
+      <div className="relative z-20 px-4 sm:px-7 border-b border-[#222228]">
         <div role="tablist" aria-label="Profile sections" className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;

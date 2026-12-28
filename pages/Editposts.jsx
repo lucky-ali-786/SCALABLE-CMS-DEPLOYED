@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getPost } from '../appwrite/config.js';
+import { getPost } from '../api/config.js';
 import POSTS from '../src/components/POSTS.jsx';
 import { ArticleReaderSkeleton } from '../src/components/ui/Skeleton.jsx';
 

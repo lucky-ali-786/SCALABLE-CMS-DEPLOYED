@@ -12,24 +12,24 @@ const Toast = ({ message, type = 'info', onClose, duration = 3200 }) => {
 
   const config = {
     success: {
-      icon: <CheckCircle size={18} weight="fill" className="text-[#22C55E] shrink-0" />,
-      border: 'border-[#22C55E]/30',
+      icon: <CheckCircle size={18} weight="fill" className="text-[#34D399] shrink-0" />,
+      border: 'border-[#34D399]/30',
     },
     error: {
-      icon: <WarningCircle size={18} weight="fill" className="text-[#EF4444] shrink-0" />,
-      border: 'border-[#EF4444]/30',
+      icon: <WarningCircle size={18} weight="fill" className="text-[#F87171] shrink-0" />,
+      border: 'border-[#F87171]/30',
     },
     warning: {
-      icon: <WarningCircle size={18} weight="fill" className="text-[#F59E0B] shrink-0" />,
-      border: 'border-[#F59E0B]/30',
+      icon: <WarningCircle size={18} weight="fill" className="text-[#FBBF24] shrink-0" />,
+      border: 'border-[#FBBF24]/30',
     },
     info: {
-      icon: <Info size={18} weight="fill" className="text-[#E85D3F] shrink-0" />,
-      border: 'border-[#222228]',
+      icon: <Info size={18} weight="fill" className="text-[#F25F4C] shrink-0" />,
+      border: 'border-white/[0.12]',
     },
   }[type] || {
-    icon: <Info size={18} weight="fill" className="text-[#E85D3F] shrink-0" />,
-    border: 'border-[#222228]',
+    icon: <Info size={18} weight="fill" className="text-[#F25F4C] shrink-0" />,
+    border: 'border-white/[0.12]',
   };
 
   return (
@@ -40,10 +40,10 @@ const Toast = ({ message, type = 'info', onClose, duration = 3200 }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-5 right-5 z-50 max-w-sm"
+      className="fixed bottom-5 right-5 z-[9998] max-w-sm"
     >
       <div
-        className={`bg-[#121216] border ${config.border} text-[#F4F4F5] px-4 py-3 rounded-xl flex items-center gap-3 shadow-lg`}
+        className={`bg-[#171920] border ${config.border} text-[#F4F4F5] px-4 py-3 rounded-xl flex items-center gap-3 shadow-2xl`}
       >
         {config.icon}
         <span className="text-sm leading-snug">{message}</span>

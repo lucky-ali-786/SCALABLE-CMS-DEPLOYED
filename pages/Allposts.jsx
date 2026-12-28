@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { getAllPosts } from '../appwrite/config.js';
+import { getAllPosts } from '../api/config.js';
 import { NETWORK_ERROR_MESSAGE } from '../src/utils/requestGuard.js';
 import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
 import FeedView from '../src/components/FeedView.jsx';

@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { SignOut } from '@phosphor-icons/react';
 import { logout as lgt } from '../store/authSlice.js';
-import { logoutUser } from '../../appwrite/auth.js';
+import { logoutUser } from '../../api/auth.js';
 import ConfirmModal from './ConfirmModal.jsx';
 
 const Logoutbtn = ({ compact = false, className = '' }) => {

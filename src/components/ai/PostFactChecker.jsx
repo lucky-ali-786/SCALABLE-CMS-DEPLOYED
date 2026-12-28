@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { aiService } from '../../../appwrite/aiService.js';
+import { aiService } from '../../../api/aiService.js';
 import {
   getCachedFactCheck,
   saveCachedFactCheck,

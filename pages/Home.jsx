@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import LandingShowcase from '../src/components/LandingShowcase.jsx';
 import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
 import FeedView from '../src/components/FeedView.jsx';
-import { getAllPosts } from '../appwrite/config.js';
+import { getAllPosts } from '../api/config.js';
 import { NETWORK_ERROR_MESSAGE } from '../src/utils/requestGuard.js';
 
 const Home = () => {

@@ -13,9 +13,9 @@ import {
   Trash,
   BookOpenText,
 } from '@phosphor-icons/react';
-import { getPost, deletePost } from '../appwrite/config.js';
-import { getUser } from '../appwrite/auth.js';
-import { togglelike, getlikes, mylikes } from '../appwrite/likes.js';
+import { getPost, deletePost } from '../api/config.js';
+import { getUser } from '../api/auth.js';
+import { togglelike, getlikes, mylikes } from '../api/likes.js';
 import Comment from '../src/components/Comment.jsx';
 import PostAIToolkit from '../src/components/ai/PostAIToolkit.jsx';
 import SafeHTML from '../src/utils/Safehtml.jsx';
@@ -216,7 +216,7 @@ export default function Post() {
         />
       </div>
 
-      <div className="sticky top-0 z-30 border-b backdrop-blur-md bg-[#0A0A0C]/90 border-[#222228] transition-colors">
+      <div className="sticky top-0 z-20 border-b backdrop-blur-md bg-[#0A0A0C]/90 border-[#222228] transition-colors">
         <div className="w-full px-3.5 sm:px-10 lg:px-14 h-14 flex items-center justify-between gap-2.5 sm:gap-4">
           <Link
             to="/all-posts"

@@ -12,7 +12,7 @@ import {
   updatecomment,
   deletecomment,
   getcommentsbypostid,
-} from '../../appwrite/comment.js';
+} from '../../api/comment.js';
 import Toast from './Toast.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
 import { CommentSkeleton } from './ui/Skeleton.jsx';

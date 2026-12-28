@@ -44,19 +44,19 @@ const PRINCIPLES = [
 const SPECS = [
   {
     label: 'Publishing',
-    detail: 'Instant drafts, Cloudinary media & scheduled release queues',
+    detail: 'Instant drafts, optimized media & scheduled release queues',
   },
   {
     label: 'Safety',
-    detail: 'Strict HTML sanitization, JWT auth & verified accounts',
+    detail: 'Strict HTML sanitization, secure session sign-in & verified accounts',
   },
   {
     label: 'Explainer',
-    detail: 'Qwen 3.5, Qwen SEA-LION & DeepSeek depth routing',
+    detail: 'Adaptive three-tier explanation & regional language routing',
   },
   {
     label: 'Verification',
-    detail: 'GLM-5.2 live web search with direct inline citations',
+    detail: 'Live web verification with direct inline citations',
   },
 ];
 

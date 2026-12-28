@@ -21,7 +21,7 @@ import {
   updatePost,
   scheduledpost,
   generateBlog,
-} from '../../appwrite/config.js';
+} from '../../api/config.js';
 import {
   calculateReadingTime,
   slugTransform as normalizeSlug,
@@ -236,7 +236,7 @@ const POSTS = ({ posts }) => {
       )}
 
       <form onSubmit={handleSubmit(submit)}>
-        <header className="sticky top-0 z-30 bg-[#0A0A0C]/92 backdrop-blur-md border-b border-[#222228]">
+        <header className="sticky top-0 z-20 bg-[#0A0A0C]/92 backdrop-blur-md border-b border-[#222228]">
           <div className="w-full px-3.5 sm:px-10 lg:px-14 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <Link

@@ -50,12 +50,18 @@ const Headers = () => {
   useEffect(() => {
     if (!accountOpen) return undefined;
     const handleClickOutside = (event) => {
+      if (event.target?.closest?.('[role="dialog"]')) {
+        return;
+      }
       if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
         setAccountOpen(false);
       }
     };
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
+        if (document.querySelector('[role="dialog"][aria-modal="true"]')) {
+          return;
+        }
         setAccountOpen(false);
       }
     };

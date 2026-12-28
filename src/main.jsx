@@ -43,9 +43,30 @@ const router = createBrowserRouter([
           </AuthLayout>
         ),
       },
-      { path: '/all-posts', element: <Allposts /> },
-      { path: '/explore', element: <Allposts /> },
-      { path: '/trendingposts', element: <Trendingposts /> },
+      {
+        path: '/all-posts',
+        element: (
+          <AuthLayout authentication>
+            <Allposts />
+          </AuthLayout>
+        ),
+      },
+      {
+        path: '/explore',
+        element: (
+          <AuthLayout authentication>
+            <Allposts />
+          </AuthLayout>
+        ),
+      },
+      {
+        path: '/trendingposts',
+        element: (
+          <AuthLayout authentication>
+            <Trendingposts />
+          </AuthLayout>
+        ),
+      },
       {
         path: '/add-post',
         element: (

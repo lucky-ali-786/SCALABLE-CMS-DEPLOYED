@@ -85,27 +85,29 @@ export default function LandingShowcase({ onOpenPalette }) {
 
   return (
     <div className="bg-[#0A0A0C] text-[#F4F4F5]">
-      <section className="w-full px-4 sm:px-10 lg:px-14 pt-10 sm:pt-20 pb-14 sm:pb-20">
-        <div className="text-center max-w-[820px] mx-auto">
+      <section className="w-full px-4 sm:px-10 lg:px-14 pt-12 sm:pt-24 pb-14 sm:pb-20">
+        <div className="text-center max-w-[960px] mx-auto">
           <motion.div
             {...reveal(0)}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#121216] border border-[#222228] font-mono text-[10px] sm:text-[11px] tracking-[0.06em] text-[#A1A1AA] mb-5 sm:mb-7"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#121216] border border-[#222228] font-mono text-[10px] sm:text-[11px] tracking-[0.08em] text-[#A1A1AA] mb-6 sm:mb-8"
           >
-            INDEPENDENT PUBLISHING &amp; DISCUSSION
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#E85D3F] shrink-0" />
+            <span>A SMARTER WAY TO WRITE &amp; READ</span>
           </motion.div>
 
           <motion.h1
             {...reveal(0.06)}
-            className="font-serif-display text-[32px] sm:text-[56px] font-medium text-[#F4F4F5] leading-[1.1] sm:leading-[1.08] tracking-[-0.025em] text-balance mb-4 sm:mb-6"
+            className="font-serif-display text-[30px] sm:text-[48px] lg:text-[56px] font-medium text-[#F4F4F5] leading-[1.12] sm:leading-[1.09] tracking-[-0.025em] text-balance mb-5 sm:mb-6"
           >
-            Publish ideas worth reading. Discuss them together.
+            <span className="block">Write faster. Check facts live.</span>
+            <span className="block mt-0.5 sm:mt-1 text-[#D4D4D8]">Read it in your own language.</span>
           </motion.h1>
 
           <motion.p
             {...reveal(0.12)}
-            className="text-[15px] sm:text-lg text-[#A1A1AA] max-w-[580px] mx-auto leading-relaxed mb-7 sm:mb-9"
+            className="text-[15px] sm:text-[17px] text-[#A1A1AA] max-w-[630px] mx-auto leading-[1.68] text-balance mb-8 sm:mb-10"
           >
-            A calm editorial workspace for independent essays, technical notebooks, and thoughtful reader conversations—free from algorithmic noise.
+            Generate and schedule posts with AI, verify statements while reading, get instant multilingual explanations, and connect through live reader threads.
           </motion.p>
 
           <motion.div
@@ -117,11 +119,11 @@ export default function LandingShowcase({ onOpenPalette }) {
             </DotMatrixButton>
             <Link
               to="/all-posts"
-              className="group h-[46px] px-5 rounded-xl border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-sm font-medium text-[#F4F4F5] inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5"
+              className="group h-[46px] px-5 rounded-xl border border-[#222228] hover:border-[#32323C] bg-[#121216] hover:bg-[#18181D] text-sm font-medium text-[#F4F4F5] inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5"
             >
               <BookOpenText size={16} />
               <span>Browse Stories</span>
-              <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
           </motion.div>
         </div>

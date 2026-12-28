@@ -72,7 +72,7 @@ export default function FeedView({
 
   return (
     <div>
-      <div className="sticky top-14 md:top-0 z-30 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#222228] px-4 sm:px-7">
+      <div className="sticky top-14 md:top-0 z-20 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#222228] px-4 sm:px-7">
         {headingTitle && (
           <div className="pt-4 sm:pt-5 pb-1 flex items-center justify-between gap-3">
             <h1 className="font-serif-display text-xl sm:text-2xl text-[#F4F4F5] truncate">

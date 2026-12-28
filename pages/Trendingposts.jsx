@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Fire, BookOpenText } from '@phosphor-icons/react';
-import { trendingposts } from '../appwrite/likes.js';
+import { trendingposts } from '../api/likes.js';
 import WorkspaceShell from '../src/components/WorkspaceShell.jsx';
 import Card from '../src/components/Card.jsx';
 import { FeedRowSkeleton } from '../src/components/ui/Skeleton.jsx';
