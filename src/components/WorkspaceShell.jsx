@@ -14,14 +14,11 @@ import {
 import Logo from './Logo.jsx';
 import Logoutbtn from './Logoutbtn.jsx';
 import DotMatrixButton from './ui/DotMatrixButton.jsx';
-import { calculateReadingTime } from '../utils/editorialUtils.js';
 import { useTheme } from '../context/useTheme.js';
 
 export default function WorkspaceShell({
   children,
-  stories = [],
   onOpenPalette,
-  hideRightRail = false,
 }) {
   const location = useLocation();
   const loggedIn = useSelector((state) => state.auth?.status);
@@ -34,10 +31,6 @@ export default function WorkspaceShell({
     { label: 'Trending', to: '/trendingposts', icon: Fire, match: ['/trendingposts'] },
     { label: 'Profile', to: loggedIn ? '/dashboard' : '/login', icon: UserCircle, match: ['/dashboard'] },
   ];
-
-  const trendingTop = [...stories]
-    .sort((a, b) => (b.likes || 0) - (a.likes || 0))
-    .slice(0, 3);
 
   const initials = (userData?.name || 'Guest')
     .split(' ')
@@ -111,7 +104,24 @@ export default function WorkspaceShell({
               })}
             </nav>
 
-            <div className="pt-2">
+            {onOpenPalette && (
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Search stories"
+                className="w-full flex items-center justify-center lg:justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#121216] border border-[#222228] hover:border-[#32323C] text-sm text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <MagnifyingGlass size={18} className="shrink-0" />
+                  <span className="hidden lg:inline text-xs">Search</span>
+                </span>
+                <kbd className="hidden lg:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0A0A0C] border border-[#222228] text-[#A1A1AA]">
+                  ⌘K
+                </kbd>
+              </button>
+            )}
+
+            <div className="pt-1">
               <div className="hidden lg:block">
                 <DotMatrixButton to={loggedIn ? '/add-post' : '/login'} fullWidth>
                   Write
@@ -128,6 +138,12 @@ export default function WorkspaceShell({
           </div>
 
           <div className="space-y-3 pt-4 border-t border-[#222228]">
+            <Link
+              to="/about"
+              className="hidden lg:inline-flex px-3 text-[11px] font-mono text-[#71717A] hover:text-[#F4F4F5] transition-colors"
+            >
+              About Nexus
+            </Link>
             <button
               type="button"
               onClick={toggleTheme}
@@ -178,91 +194,11 @@ export default function WorkspaceShell({
           </div>
         </aside>
 
-        <div
-          className={`flex-1 min-w-0 ${
-            hideRightRail ? '' : 'lg:border-r lg:border-[#222228]'
-          }`}
-        >
-          {children}
+        <div className="flex-1 min-w-0">
+          <div className="w-full max-w-[920px] mx-auto">
+            {children}
+          </div>
         </div>
-
-        {!hideRightRail && (
-          <aside
-            aria-label="Discovery rail"
-            className="hidden lg:block lg:w-[280px] xl:w-[340px] shrink-0 px-5 xl:px-7 py-6 sticky top-0 h-screen overflow-y-auto"
-          >
-            <button
-              type="button"
-              onClick={onOpenPalette}
-              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-full bg-[#121216] border border-[#222228] hover:border-[#32323C] text-xs text-[#71717A] hover:text-[#A1A1AA] transition-colors mb-8"
-            >
-              <span className="inline-flex items-center gap-2">
-                <MagnifyingGlass size={15} />
-                <span>Search stories…</span>
-              </span>
-              <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0A0A0C] border border-[#222228] text-[#A1A1AA]">
-                ⌘K
-              </kbd>
-            </button>
-
-            <div className="pt-2">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-mono text-[11px] text-[#71717A] inline-flex items-center gap-1.5">
-                  <Fire size={13} className="text-[#E85D3F]" />
-                  <span>Trending Stories</span>
-                </h2>
-                <Link
-                  to="/trendingposts"
-                  className="font-mono text-[11px] text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors"
-                >
-                  See all
-                </Link>
-              </div>
-
-              {trendingTop.length > 0 ? (
-                <ol className="space-y-5">
-                  {trendingTop.map((story, idx) => (
-                    <li key={story._id}>
-                      <Link
-                        to={`/post/${story._id}`}
-                        className="group flex items-start gap-3"
-                      >
-                        <span className="font-mono text-xs text-[#71717A] tabular-nums pt-0.5 shrink-0">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-serif-display text-[15px] text-[#F4F4F5] group-hover:text-[#E85D3F] transition-colors leading-snug line-clamp-2">
-                            {story.title}
-                          </p>
-                          <p className="font-mono text-[11px] text-[#71717A] mt-1 tabular-nums">
-                            {story.authorName || 'Nexus Writer'} ·{' '}
-                            {calculateReadingTime(story.content || story.excerpt, story.readTime)}m
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="text-xs text-[#71717A] leading-relaxed">
-                  Published stories from your database will appear here automatically.
-                </p>
-              )}
-            </div>
-
-            <div className="mt-10 pt-6 border-t border-[#222228] flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-mono text-[#71717A]">
-              <Link to="/about" className="hover:text-[#F4F4F5] transition-colors">
-                About
-              </Link>
-              <Link to="/all-posts" className="hover:text-[#F4F4F5] transition-colors">
-                Archive
-              </Link>
-              <Link to="/trendingposts" className="hover:text-[#F4F4F5] transition-colors">
-                Trending
-              </Link>
-            </div>
-          </aside>
-        )}
       </div>
 
       <nav

@@ -36,7 +36,7 @@ const Trendingposts = () => {
   }, []);
 
   return (
-    <WorkspaceShell stories={posts} onOpenPalette={outletContext.openPalette}>
+    <WorkspaceShell onOpenPalette={outletContext.openPalette}>
       <div className="px-4 sm:px-7 py-6 sm:py-7 border-b border-[#222228]">
         <div className="flex items-center gap-2 font-mono text-xs text-[#E85D3F] mb-2">
           <Fire size={14} weight="fill" />

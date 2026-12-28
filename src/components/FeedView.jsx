@@ -27,7 +27,6 @@ export default function FeedView({
   onRetry,
   initialQuery = '',
   headingTitle,
-  onOpenPalette,
   emptyTitle = 'No stories found',
   emptyDescription = 'Published stories from your database will appear here. Adjust filters or write the first essay.',
 }) {
@@ -74,19 +73,10 @@ export default function FeedView({
     <div>
       <div className="sticky top-14 md:top-0 z-20 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#222228] px-4 sm:px-7">
         {headingTitle && (
-          <div className="pt-4 sm:pt-5 pb-1 flex items-center justify-between gap-3">
+          <div className="pt-4 sm:pt-5 pb-1">
             <h1 className="font-serif-display text-xl sm:text-2xl text-[#F4F4F5] truncate">
               {headingTitle}
             </h1>
-            <button
-              type="button"
-              onClick={onOpenPalette}
-              aria-label="Open quick search"
-              className="hidden md:inline-flex lg:hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121216] border border-[#222228] text-xs text-[#A1A1AA]"
-            >
-              <MagnifyingGlass size={14} />
-              <span className="font-mono text-[11px]">⌘K</span>
-            </button>
           </div>
         )}
 

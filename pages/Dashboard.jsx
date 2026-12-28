@@ -112,7 +112,7 @@ const Dashboard = () => {
   ];
 
   return (
-    <WorkspaceShell stories={allPosts} onOpenPalette={outletContext.openPalette}>
+    <WorkspaceShell onOpenPalette={outletContext.openPalette}>
       <header className="px-4 sm:px-7 pt-7 sm:pt-10 pb-6 sm:pb-8 border-b border-[#222228]">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#121216] border border-[#32323C] flex items-center justify-center font-serif-display text-xl sm:text-2xl text-[#F4F4F5] shrink-0">

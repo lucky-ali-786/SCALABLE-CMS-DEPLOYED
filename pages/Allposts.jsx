@@ -57,7 +57,7 @@ const Allposts = () => {
   }, [loadStories]);
 
   return (
-    <WorkspaceShell stories={stories} onOpenPalette={outletContext.openPalette}>
+    <WorkspaceShell onOpenPalette={outletContext.openPalette}>
       <FeedView
         stories={stories}
         loading={loading}
@@ -65,7 +65,6 @@ const Allposts = () => {
         onRetry={() => loadStories(true)}
         headingTitle="Explore Stories"
         initialQuery={initialQuery}
-        onOpenPalette={outletContext.openPalette}
       />
     </WorkspaceShell>
   );

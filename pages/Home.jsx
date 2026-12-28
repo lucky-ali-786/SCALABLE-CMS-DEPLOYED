@@ -69,16 +69,12 @@ const Home = () => {
 
   if (loggedIn || forceFeed) {
     return (
-      <WorkspaceShell
-        stories={stories}
-        onOpenPalette={outletContext.openPalette}
-      >
+      <WorkspaceShell onOpenPalette={outletContext.openPalette}>
         <FeedView
           stories={stories}
           loading={loading}
           error={error}
           onRetry={() => loadStories(true)}
-          onOpenPalette={outletContext.openPalette}
         />
       </WorkspaceShell>
     );
